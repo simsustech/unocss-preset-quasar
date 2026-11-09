@@ -9,14 +9,15 @@ import type { Preflight } from '@unocss/core'
  * - **theme** — a set of token values under `body.quasar-theme-<name>`; activate it by adding the
  *   class. Only custom properties are emitted, so a theme cannot outrank a rule.
  * - **recipe** — a named bundle of part overrides, referenced by a theme (`recipes: [...]`) or
- *   enabled globally (`recipes` option). Same rows as `parts`, just packaged.
+ *   enabled globally (`recipes` option). Same rows as `parts`, just packaged. A recipe a theme
+ *   references is emitted *inside* that theme (`body.quasar-theme-<name> <selector>`), so the rows
+ *   only exist while the theme is on; one listed in the `recipes` option is emitted unscoped,
+ *   because it is meant to apply everywhere.
  * - **part** — declarations for a selector, merged over whatever the preset and Quasar already ship.
- *   With `replace: [selector]` the selector is first reset to its initial values (`all: revert`),
- *   which is what "drop the registry default row" means when the defaults live in Quasar's own CSS.
  *
- * Everything is emitted as one preflight. Specificity (`body <selector>`, 0-1-1) beats a single-class
- * rule (0-1-0), so a part override wins over the preset's rules without `!important` and without
- * touching them.
+ * Everything is emitted as one preflight. Specificity (`body <selector>`, 0-1-1 — and 0-2-1 for a
+ * theme-scoped recipe row) beats a single-class rule (0-1-0), so a part override wins over the
+ * preset's rules without touching them.
  */
 
 export type CssDeclarations = Record<string, string | number>
@@ -95,21 +96,23 @@ interface Row {
 	selector: string
 	declarations: CssDeclarations
 	replace: boolean
+	/** The theme that activated this row, if a theme's recipe contributed it. */
+	theme?: string
 }
 
-function rowsFromParts(parts: Record<string, ComponentParts>): Row[] {
+function rowsFromParts(parts: Record<string, ComponentParts>, theme?: string): Row[] {
 	const rows: Row[] = []
 	for (const componentParts of Object.values(parts)) {
 		for (const part of Object.values(componentParts)) {
 			if (isReplaceRow(part)) {
 				const replace = part.replace ?? []
 				for (const [selector, declarations] of Object.entries(part.selectors)) {
-					rows.push({ selector, declarations, replace: replace.includes(selector) })
+					rows.push({ selector, declarations, replace: replace.includes(selector), theme })
 				}
 				continue
 			}
 			for (const [selector, declarations] of Object.entries(part)) {
-				rows.push({ selector, declarations, replace: false })
+				rows.push({ selector, declarations, replace: false, theme })
 			}
 		}
 	}
@@ -132,7 +135,11 @@ function renderRow(row: Row): string {
 	for (const [property, value] of Object.entries(row.declarations)) {
 		lines.push(`  ${kebab(property)}: ${String(value)}${important};`)
 	}
-	return `body ${row.selector} {\n${lines.join('\n')}\n}`
+	// A theme activates its recipes by class, so their rows are emitted inside that class: an
+	// unscoped row would stay applied with the theme off, which is exactly the failure a theme is
+	// supposed to prevent.
+	const scope = row.theme === undefined ? '' : `.quasar-theme-${kebab(row.theme)}`
+	return `body${scope} ${row.selector} {\n${lines.join('\n')}\n}`
 }
 
 function renderTheme(theme: QuasarThemeSpec): string {
@@ -176,14 +183,19 @@ export function createCompositionPreflight(options: CompositionOptions): Preflig
 
 			// Recipes first, then global parts: at equal specificity the later rule wins, so a part
 			// written for this app overrides a bundle it also enabled.
-			const recipeNames = new Set<string>([...(options.recipes ?? [])])
-			for (const theme of options.themes ?? []) {
-				for (const name of theme.recipes ?? []) recipeNames.add(name)
-			}
-			for (const name of recipeNames) {
+			// A globally enabled recipe applies everywhere; one a theme references is emitted under
+			// that theme's body class, so it only exists while the theme is active.
+			for (const name of new Set(options.recipes ?? [])) {
 				const recipe = recipeRegistry.get(name)
 				if (!recipe) continue
 				blocks.push(...rowsFromParts(recipe.parts).map(renderRow))
+			}
+			for (const theme of options.themes ?? []) {
+				for (const name of new Set(theme.recipes ?? [])) {
+					const recipe = recipeRegistry.get(name)
+					if (!recipe) continue
+					blocks.push(...rowsFromParts(recipe.parts, theme.name).map(renderRow))
+				}
 			}
 			if (options.parts) blocks.push(...rowsFromParts(normalizeParts(options.parts)).map(renderRow))
 
