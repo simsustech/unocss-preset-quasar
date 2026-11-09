@@ -47,6 +47,41 @@ export const tabsRules = [
         width: '2px',
         'min-height': '100%'
       }
+      // md2 keeps Quasar's own tab indicator: a 2px line under the tab, in the
+      // tab's text colour. The indicator row further down is md3's (a 32px pill
+      // in secondary-container), and it is emitted unscoped because the
+      // reference states those declarations on `.q-tab__indicator` itself — so
+      // md2 wins them back here, on the style's own scope, at a higher
+      // specificity than that row. Only horizontal tabs: the vertical rail keeps
+      // the rule above (2px wide, full height), which is Quasar's geometry too.
+      yield {
+        // The preset states the tab's box on `.q-tab` as a flex container (the
+        // reference does), so the tab's absolutely positioned children — the
+        // indicator, the focus helper and the alert — take `.q-tabs` as their
+        // containing block and the bar spanned the whole row of tabs instead of
+        // the tab it belongs to. Quasar's own indicator is a block child of the
+        // tab, i.e. exactly the tab's width, so the tab is positioned here.
+        [symbols.selector]: (selector) =>
+          `body.quasar-style-md2 ${selector}--horizontal .q-tab`,
+        position: 'relative'
+      }
+      yield {
+        [symbols.selector]: (selector) =>
+          `body.quasar-style-md2 ${selector}--horizontal .q-tab__indicator`,
+        position: 'absolute',
+        left: '0',
+        right: '0',
+        width: 'auto',
+        bottom: '0',
+        top: 'auto',
+        height: '2px',
+        'border-radius': '0',
+        // Quasar's md2 bar is the tab's text colour, not the palette's primary:
+        // the active tab states `color: var(--q-primary)`, so the bar follows
+        // whichever colour the tab ends up with (a `color=secondary` tab keeps
+        // its own).
+        'background-color': 'currentColor'
+      }
       yield {
         [symbols.selector]: (selector) =>
           `${selector}--vertical .q-tabs--dense .q-tab__content`,
