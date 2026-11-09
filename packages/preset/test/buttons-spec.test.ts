@@ -146,8 +146,11 @@ describe('QBtn corner spec conformance', () => {
     const active = activeBlock(
       '.q-btn-group > .q-btn-item[aria-pressed="true"]'
     )
-    expect(active).toContain('--light-secondary-container')
-    expect(active).toContain('--light-on-secondary-container')
+    // Rules name the semantic token; `--q-secondary-container` aliases `--light-secondary-container`
+    // (see theme/preflight.ts), which is what lets a theme override one subtree and lets a wrapper
+    // re-declare `--light-*` and have its subtree re-resolve.
+    expect(active).toContain('--q-secondary-container')
+    expect(active).toContain('--q-on-secondary-container')
     const darkActive = activeBlock(
       '.body--dark .q-btn-group > .q-btn-item[aria-pressed="true"]'
     )

@@ -15,6 +15,16 @@ import { animatedUno } from 'animated-unocss'
 import { quasarKeyframesCss } from './core/motion/keyframes.js'
 import { generateColorTokens } from './theme/colors.js'
 import { createTokenPreflight } from './theme/preflight.js'
+import {
+	createCompositionPreflight,
+	defineQuasarParts,
+	defineQuasarTheme,
+	defineRecipe,
+	type ComponentParts,
+	type QuasarPartsSpec,
+	type QuasarRecipeSpec,
+	type QuasarThemeSpec
+} from './theme/composition.js'
 import type { QuasarStyleEntry } from './styles/index.js'
 import { quasarComponentExtractor, quasarValueExtractor } from './extractor.js'
 import {
@@ -110,7 +120,7 @@ function paletteColors(theme: { colors: Record<string, unknown> }) {
     out[key] = value
   }
   // The reference also exposes the light scheme's primary as a palette colour:
-  // `.text-light-primary` resolves `var(--colors-light-primary, var(--light-primary))`, so it is a
+  // `.text-light-primary` resolves `var(--colors-light-primary, var(--q-primary))`, so it is a
   // utility-addressed colour rather than a role.
   const light = theme.colors.light
   if (light && typeof light === 'object') {
@@ -172,6 +182,15 @@ export interface QuasarPresetOptions {
    * simply matches no rule.
    */
   appExtensions?: AppExtensionName[]
+  /**
+   * Named themes: token overrides emitted under `body.quasar-theme-<name>`, activated by adding that
+   * class. See `defineQuasarTheme`.
+   */
+  themes?: QuasarThemeSpec[]
+  /** Part overrides applied to every page, keyed by component. See `defineQuasarParts`. */
+  parts?: Record<string, ComponentParts | QuasarPartsSpec>
+  /** Recipe names to apply globally, beyond those a theme references. See `defineRecipe`. */
+  recipes?: string[]
 }
 
 /**
@@ -295,6 +314,14 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
       ...corePreflights,
       ...componentPreflights,
       createTokenPreflight({ colors, defaultStyle, styles: entries }),
+      // Themes, recipes and part overrides. Emitted after the token blocks so a theme's roles are
+      // the values a part's `var()` reads, and with `body <selector>` specificity so a part wins
+      // over a component rule without `!important`.
+      createCompositionPreflight({
+        themes: options?.themes,
+        parts: options?.parts,
+        recipes: options?.recipes
+      }),
       // Media-query families: responsive visibility (`lt-md`, `xs`, …), the
       // orientation/print platform classes, and the per-component breakpoints
       // (an item row with a control in its side slot stacks on phones; the
@@ -422,6 +449,21 @@ export const quasarWind4Options = {
 }
 
 export type { QuasarStyleEntry } from './styles/index.js'
+export {
+  createCompositionPreflight,
+  defineQuasarParts,
+  defineQuasarTheme,
+  defineRecipe,
+  getRecipe
+} from './theme/composition.js'
+export type {
+  ComponentParts,
+  CssDeclarations,
+  PartOverride,
+  QuasarPartsSpec,
+  QuasarRecipeSpec,
+  QuasarThemeSpec
+} from './theme/composition.js'
 export {
   setStyle,
   getActiveStyle,

@@ -76,7 +76,7 @@ export const btnGroupRules = [
         [symbols.selector]: (selector) =>
           `${selector} > .q-btn-group:first-child > .q-btn--active`,
         'background-color':
-          'color-mix(in oklab, var(--light-secondary-container) var(--q-bg-opacity), transparent) !important'
+          'color-mix(in oklab, var(--q-secondary-container) var(--q-bg-opacity), transparent) !important'
       }
       yield {
         [symbols.selector]: (selector) => `${selector} > .q-btn-item`,
@@ -128,9 +128,9 @@ export const btnGroupRules = [
         [symbols.selector]: (selector) =>
           `${selector} > .q-btn-item.bg-primary`,
         color:
-          'color-mix(in oklab, var(--light-on-primary) var(--q-text-opacity), transparent) !important',
+          'color-mix(in oklab, var(--q-on-primary) var(--q-text-opacity), transparent) !important',
         'background-color':
-          'color-mix(in oklab, var(--light-primary) var(--q-bg-opacity), transparent) !important'
+          'color-mix(in oklab, var(--q-primary) var(--q-bg-opacity), transparent) !important'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -149,9 +149,9 @@ export const btnGroupRules = [
         [symbols.selector]: (selector) =>
           `${selector} > .q-btn-item[aria-pressed="true"]`,
         'background-color':
-          'color-mix(in oklab, var(--light-secondary-container) var(--q-bg-opacity), transparent) !important',
+          'color-mix(in oklab, var(--q-secondary-container) var(--q-bg-opacity), transparent) !important',
         color:
-          'color-mix(in oklab, var(--light-on-secondary-container) var(--q-text-opacity), transparent) !important'
+          'color-mix(in oklab, var(--q-on-secondary-container) var(--q-text-opacity), transparent) !important'
       }
       yield {
         [symbols.selector]: (selector) =>

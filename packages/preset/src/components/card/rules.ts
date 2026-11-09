@@ -17,7 +17,7 @@ export const cardRules = [
         padding: 'var(--q-space-lg)',
         'border-radius': 'var(--q-card-radius)',
         // The style token stays authoritative: the reference's own
-        // `color-mix(… var(--light-surface-container-low) …)` is not compared by
+        // `color-mix(… var(--q-surface-container-low) …)` is not compared by
         // the gate (`var(--q-bg-opacity)` is skipped), and md2/unstyled must
         // keep resolving through the token.
         'background-color': 'var(--q-card-surface)',
@@ -89,7 +89,7 @@ export const cardRules = [
       yield {
         [symbols.selector]: (selector) => `${selector}:not(.disabled):focus`,
         'background-color':
-          'color-mix(in oklab, var(--light-secondary) var(--q-bg-opacity), transparent)'
+          'color-mix(in oklab, var(--q-secondary) var(--q-bg-opacity), transparent)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}:not(.disabled):hover`,
@@ -209,7 +209,7 @@ export const cardRules = [
         'border-style': 'solid',
         'border-width': '1px',
         'border-color':
-          'color-mix(in oklab, var(--light-outline-variant) var(--q-border-opacity), transparent)'
+          'color-mix(in oklab, var(--q-outline-variant) var(--q-border-opacity), transparent)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__section--vert`,

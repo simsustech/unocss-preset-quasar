@@ -34,6 +34,18 @@ export function createTokenPreflight(params: {
           'light'
         )
       )
+      // 1a⁰. The same aliases, restated on EVERY element.
+      //
+      // A custom property's `var()` references are substituted in the declaring element's
+      // own computed value, and it is that resolved value that inherits. A `:root`-only
+      // alias is therefore a build-time snapshot for the whole document: measured in the
+      // harness, a wrapper that re-declared `--light-primary: #00696f` read its own
+      // `--light-primary` correctly while `--q-primary` stayed `#6750a4` and its button kept
+      // the source colour. Declaring the alias on `*` makes every element resolve it against
+      // the tier-1 value it inherits, which is what "the semantic layer aliases tier 1"
+      // actually promises. Single-level assignment (as with a Tailwind `--color-*` theme)
+      // does not need this; an alias of an alias does.
+      parts.push(renderColorAliasBlock('*', params.colors.light))
       // The dark block emits ONLY the `--dark-*` roles: `--q-*` is the light
       // palette's alias set and re-emitting it from the dark palette here would
       // clobber every light value (`--q-surface-container-low` became `#1c1b1e`,
@@ -141,7 +153,14 @@ function renderColorBlock(
 ): string {
   const lines: string[] = []
   for (const [key, value] of Object.entries(colors)) {
-    lines.push(`  --q${suffix}-${kebab(key)}: ${value};`)
+    // `--q-*` is an ALIAS of the tier-1 token, not a copy of its value: a theme can then override
+    // `--q-primary` on one subtree, and a wrapper that re-declares `--light-primary` re-resolves every
+    // component inside it. Copying the literal — which this used to do — meant neither was possible:
+    // the tier-1 and semantic layers were unrelated values that merely happened to match at build
+    // time. The alias only re-resolves where it is declared, though: the `*` copy in 1a⁰ is what
+    // makes a subtree inherit a *reference* rather than this element's resolved value.
+    const alias = rolePrefix ? `var(--${rolePrefix}-${kebab(key)})` : value
+    lines.push(`  --q${suffix}-${kebab(key)}: ${alias};`)
     if (rolePrefix) {
       lines.push(`  --${rolePrefix}-${kebab(key)}: ${value};`)
     }
@@ -160,6 +179,55 @@ function renderColorBlock(
  * default style entry's corner scale. The `radius*` aliases are named separately
  * so they are not emitted twice.
  */
+/**
+ * Quasar aliases that mirror an MD3 role under a different name. `primary` and `secondary`
+ * need no entry: the role and the alias are the same word.
+ */
+const QUASAR_ROLE_ALIAS: Record<string, string> = { accent: 'tertiary' }
+
+/**
+ * The `--q-*` semantic layer, aliased to the tier-1 roles on every element (see 1a⁰).
+ *
+ * `:root` keeps its own copy: that is the value a consumer reads off
+ * `document.documentElement`, and the one parity tests compare with the engine palette. The
+ * two agree by construction — `generateColorTokens` derives the Quasar aliases from the same
+ * scheme roles — and the `*` copy is what a descendant with its own tier-1 override resolves.
+ */
+function renderColorAliasBlock(
+  selector: string,
+  colors: TokenBlock['color']
+): string {
+  const lines: string[] = []
+  const emitted = new Set<string>()
+  for (const key of Object.keys(colors)) {
+    const prop = `--q-${kebab(key)}`
+    emitted.add(prop)
+    lines.push(`  ${prop}: var(--light-${kebab(key)});`)
+  }
+  for (const [alias, role] of Object.entries(QUASAR_ROLE_ALIAS)) {
+    if (emitted.has(`--q-${alias}`)) continue
+    lines.push(`  --q-${alias}: var(--light-${role});`)
+  }
+  return `${selector} {\n${lines.join('\n')}\n}`
+}
+
+/**
+ * The selector plus its subtree, as two blocks.
+ *
+ * A body-scoped block that states `--q-*` used to reach the descendants by inheritance alone.
+ * The `*` alias block (1a⁰) now declares `--q-*` on every element, and an element's own
+ * declaration beats an inherited one, so a scheme/theme override has to name the subtree to
+ * keep winning — exactly the reach inheritance gave it before, stated instead of assumed.
+ *
+ * Two blocks rather than one selector list so the base block keeps its own exact selector: a
+ * selector-qualified read (`body.body--dark` → value) still finds it, and a comma before the
+ * brace hides the block from every such lookup.
+ */
+function subtreeBlock(selector: string, lines: string[]): string {
+  const body = lines.join('\n')
+  return `${selector} {\n${body}\n}\n${selector} * {\n${body}\n}`
+}
+
 /**
  * The scheme roles alone (`--light-*` / `--dark-*`), with no `--q-*` aliases.
  *
@@ -274,10 +342,12 @@ function renderColorDarkBlock(
   colors: TokenBlock['color']
 ): string {
   const lines: string[] = []
-  for (const [key, value] of Object.entries(colors)) {
-    lines.push(`  --q-${kebab(key)}: ${value};`)
+  for (const [key] of Object.entries(colors)) {
+    // Same alias rule for the dark palette, so a runtime `setThemeColors()` that writes `--dark-*`
+    // reaches the components without a second write to `--q-*`.
+    lines.push(`  --q-${kebab(key)}: var(--dark-${kebab(key)});`)
   }
-  return `${selector} {\n${lines.join('\n')}\n}`
+  return subtreeBlock(selector, lines)
 }
 
 /**
@@ -307,7 +377,7 @@ function renderQuasarDarkBlock(selector: string, colors: ColorBlock): string {
     ['--q-dark', dark['surface']]
   )
   const lines = pairs.map(([prop, value]) => `  ${prop}: ${value};`)
-  return `${selector} {\n${lines.join('\n')}\n}`
+  return subtreeBlock(selector, lines)
 }
 
 type TokenCategories = Omit<TokenBlock, 'color'>

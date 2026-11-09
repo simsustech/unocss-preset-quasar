@@ -15,9 +15,9 @@ export const menuRules = [
         'outline-width': '0px',
         'border-radius': 'var(--q-corner-extra-small)',
         'background-color':
-          'color-mix(in oklab, var(--light-surface-container) var(--q-bg-opacity), transparent)',
+          'color-mix(in oklab, var(--q-surface-container) var(--q-bg-opacity), transparent)',
         color:
-          'color-mix(in oklab, var(--light-on-surface) var(--q-text-opacity), transparent)',
+          'color-mix(in oklab, var(--q-on-surface) var(--q-text-opacity), transparent)',
         'max-width': '95vw',
         'max-height': '65vh',
         'box-shadow':

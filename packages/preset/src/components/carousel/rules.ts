@@ -10,7 +10,7 @@ export const carouselRules = [
         // Reference `.q-carousel { … height: 400px }` and its surface role.
         height: '400px',
         'background-color':
-          'color-mix(in oklab, var(--light-surface) var(--q-bg-opacity), transparent)'
+          'color-mix(in oklab, var(--q-surface) var(--q-bg-opacity), transparent)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector} .q-carousel--padding`,
