@@ -1,4 +1,5 @@
 import type { Preflight } from '@unocss/core'
+import { registryProperties } from '../rules/registry.js'
 
 /**
  * The composition layer: themes, recipes and part overrides expressed as data, so an app can name a
@@ -14,6 +15,23 @@ import type { Preflight } from '@unocss/core'
  *   only exist while the theme is on; one listed in the `recipes` option is emitted unscoped,
  *   because it is meant to apply everywhere.
  * - **part** — declarations for a selector, merged over whatever the preset and Quasar already ship.
+ *   With `replace` the selector's registry default row is first dropped — the row the preset (or
+ *   Quasar) states for that selector — and only that: each of the row's own properties is reset
+ *   with `revert`, never `all`. A blanket reset also reverts declarations the row never stated,
+ *   which is how a floating badge lost the `background-color` its own `.bg-primary` class supplies
+ *   (measured: `rgb(103, 80, 164)` → `rgba(0, 0, 0, 0)`).
+ *
+ *   `replace` takes two forms:
+ *
+ *   - `['.q-badge--floating']` — reset the properties the preset's own rule declares for that
+ *     selector (read from the rule itself, see `rules/registry.ts`). Unrelated declarations, such
+ *     as a utility class's background, are left alone.
+ *   - `{ '.q-badge--floating': ['position', 'top'] }` — reset exactly these properties, for a row
+ *     whose defaults live in Quasar's stylesheet rather than in this preset (or when only part of a
+ *     row should go).
+ *
+ *   A selector the preset cannot resolve keeps the old blanket `all: revert` reset — dropping a row
+ *   this preset does not model can only be expressed that way — so existing callers keep working.
  *
  * Everything is emitted as one preflight. Specificity (`body <selector>`, 0-1-1 — and 0-2-1 for a
  * theme-scoped recipe row) beats a single-class rule (0-1-0), so a part override wins over the
@@ -25,7 +43,11 @@ export type CssDeclarations = Record<string, string | number>
 /** A replace-mode row: the selectors it redefines, and which of them to reset first. */
 export interface ReplaceRow {
 	selectors: Record<string, CssDeclarations>
-	replace?: string[]
+	/**
+	 * Selectors to reset before this row applies — resetting the properties the preset's own rule
+	 * declares for the selector. The map form states those properties explicitly. See the header.
+	 */
+	replace?: string[] | Record<string, string[]>
 }
 
 /** A part is either a plain map of selector → declarations, or a replace-mode row. */
@@ -95,9 +117,33 @@ const kebab = (value: string) => value.replace(/([A-Z])/g, '-$1').toLowerCase()
 interface Row {
 	selector: string
 	declarations: CssDeclarations
-	replace: boolean
+	/** Properties to `revert` before the row applies; `null` in merge mode. */
+	reset: string[] | null
 	/** The theme that activated this row, if a theme's recipe contributed it. */
 	theme?: string
+}
+
+/**
+ * The properties a replace-mode row resets before applying its own declarations.
+ *
+ * The array form asks the preset's own rules for the row's properties; the map form states them.
+ * The row's own declarations are left out of the reset — reverting a property and then declaring it
+ * again in the same block is one declaration too many. A selector this preset cannot resolve keeps
+ * `all`, the blanket reset, because nothing narrower is known to drop.
+ */
+function resetProperties(
+	replace: ReplaceRow['replace'],
+	selector: string,
+	declarations: CssDeclarations
+): string[] | null {
+	if (replace === undefined) return null
+	const explicit = Array.isArray(replace) ? undefined : replace[selector]
+	const listed = Array.isArray(replace) ? replace.includes(selector) : explicit !== undefined
+	if (!listed) return null
+	const properties = explicit ?? registryProperties(selector) ?? ['all']
+	if (properties.includes('all')) return ['all']
+	const own = new Set(Object.keys(declarations).map(kebab))
+	return properties.filter((property) => !own.has(kebab(property)))
 }
 
 function rowsFromParts(parts: Record<string, ComponentParts>, theme?: string): Row[] {
@@ -105,14 +151,18 @@ function rowsFromParts(parts: Record<string, ComponentParts>, theme?: string): R
 	for (const componentParts of Object.values(parts)) {
 		for (const part of Object.values(componentParts)) {
 			if (isReplaceRow(part)) {
-				const replace = part.replace ?? []
 				for (const [selector, declarations] of Object.entries(part.selectors)) {
-					rows.push({ selector, declarations, replace: replace.includes(selector), theme })
+					rows.push({
+						selector,
+						declarations,
+						reset: resetProperties(part.replace, selector, declarations),
+						theme
+					})
 				}
 				continue
 			}
 			for (const [selector, declarations] of Object.entries(part)) {
-				rows.push({ selector, declarations, replace: false, theme })
+				rows.push({ selector, declarations, reset: null, theme })
 			}
 		}
 	}
@@ -121,17 +171,18 @@ function rowsFromParts(parts: Record<string, ComponentParts>, theme?: string): R
 
 function renderRow(row: Row): string {
 	const lines: string[] = []
-	// `all: revert` rolls the selector back past author CSS — Quasar's own floating-badge offsets —
-	// before the row's declarations apply. Only an explicit `replace` does this; a merge never can,
-	// which is the whole difference between altitudes 3 and 5.
+	// `revert` rolls a property back past author CSS — Quasar's own floating-badge offsets — before
+	// the row's declarations apply. Only an explicit `replace` does this; a merge never can, which is
+	// the whole difference between altitudes 3 and 5. It is per property, not `all`: a blanket reset
+	// also reverts what the row never stated (see the header).
 	// `!important` because the preset's own part rows ship `!important` (a floating badge sets
 	// `position/top` that way). Without it the reset loses and `replace` silently does nothing —
 	// measured: position stayed `absolute`.
-	if (row.replace) lines.push('  all: revert !important;')
-	// In replace mode the row's own declarations need `!important` too: `all: revert !important`
-	// outranks an ordinary declaration of the same rule, so `z-index: 30` alone lost and the badge
-	// computed `auto` (measured).
-	const important = row.replace ? ' !important' : ''
+	for (const property of row.reset ?? []) lines.push(`  ${kebab(property)}: revert !important;`)
+	// In replace mode the row's own declarations need `!important` too: a `revert !important` outranks
+	// an ordinary declaration of the same rule, so `z-index: 30` alone lost and the badge computed
+	// `auto` (measured).
+	const important = row.reset === null ? '' : ' !important'
 	for (const [property, value] of Object.entries(row.declarations)) {
 		lines.push(`  ${kebab(property)}: ${String(value)}${important};`)
 	}
