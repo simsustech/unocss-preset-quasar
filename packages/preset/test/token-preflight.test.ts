@@ -35,10 +35,28 @@ describe('createTokenPreflight', () => {
 })
 
 describe('builtinStyles', () => {
-  it('includes md3, md2 and unstyled so all body classes get overrides', async () => {
+  it('lists every built-in style, so all body classes get overrides', async () => {
+    // The list grew a fourth entry (raster) — the assertion names all four
+    // rather than pinning a count, so a new style has to be added here too.
     const { builtinStyles } = await import('../src/theme/index.js')
     expect(builtinStyles.map((s) => s.name).sort()).toEqual(
-      ['md2', 'md3', 'unstyled'].sort()
+      ['md2', 'md3', 'raster', 'unstyled'].sort()
+    )
+  })
+
+  it('emits a raster token block scoped to its own body class', async () => {
+    const { builtinStyles } = await import('../src/theme/index.js')
+    const raster = builtinStyles.find((s) => s.name === 'raster')
+    expect(raster).toBeDefined()
+    // A distinct value, so the block is provably the raster entry's and not md3's.
+    expect(raster.tokens.component.controlHeight).toBe('28px')
+    const css = createTokenPreflight({
+      ...params,
+      defaultStyle: builtinStyles[0],
+      styles: builtinStyles
+    }).getCSS({} as any)
+    expect(css).toMatch(
+      /body\.quasar-style-raster\s*\{[^}]*--q-control-height:\s*28px/
     )
   })
 

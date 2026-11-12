@@ -1,0 +1,20 @@
+import type { QuasarStyleEntry } from '../index.js'
+import { rasterStyle } from '../../theme/index.js'
+
+/**
+ * Raster: a style for screens a professional keeps on screen all day.
+ *
+ * Structure and colour are unchanged from md3 — the preset has one rule tree and
+ * one palette authority — so this entry states only what makes Raster a style:
+ * its contours, its measure, its two type voices, and the overlay rule that no
+ * surface inside a list carries a shadow.
+ *
+ * What it deliberately does not own: the status hues. `Paid`/`Open` derived from
+ * `primaryContainer`/`tertiaryContainer` came out the same cyan, so a Raster app
+ * needs its own status ramp; that is a colour-layer question (see the plan),
+ * not a token a style may fork.
+ */
+export const Raster: QuasarStyleEntry = {
+  name: 'raster',
+  tokens: rasterStyle.tokens
+}

@@ -16,14 +16,14 @@ import { quasarKeyframesCss } from './core/motion/keyframes.js'
 import { generateColorTokens } from './theme/colors.js'
 import { createTokenPreflight } from './theme/preflight.js'
 import {
-	createCompositionPreflight,
-	defineQuasarParts,
-	defineQuasarTheme,
-	defineRecipe,
-	type ComponentParts,
-	type QuasarPartsSpec,
-	type QuasarRecipeSpec,
-	type QuasarThemeSpec
+  createCompositionPreflight,
+  defineQuasarParts,
+  defineQuasarTheme,
+  defineRecipe,
+  type ComponentParts,
+  type QuasarPartsSpec,
+  type QuasarRecipeSpec,
+  type QuasarThemeSpec
 } from './theme/composition.js'
 import type { QuasarStyleEntry } from './styles/index.js'
 import { quasarComponentExtractor, quasarValueExtractor } from './extractor.js'

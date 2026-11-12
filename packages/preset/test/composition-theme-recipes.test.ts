@@ -100,8 +100,14 @@ describe('a recipe a theme references', () => {
   })
 
   it('is emitted once per theme that references it', async () => {
-    const first = defineQuasarTheme({ name: 'alpha', recipes: ['theme-test-glass'] })
-    const second = defineQuasarTheme({ name: 'beta', recipes: ['theme-test-glass'] })
+    const first = defineQuasarTheme({
+      name: 'alpha',
+      recipes: ['theme-test-glass']
+    })
+    const second = defineQuasarTheme({
+      name: 'beta',
+      recipes: ['theme-test-glass']
+    })
     const css = await cssFor({ themes: [first, second] }, 'q-card')
 
     expect(block(css, 'body.quasar-theme-alpha .q-card')).toContain(
@@ -131,7 +137,10 @@ describe('a recipe enabled through the recipes option', () => {
   it('is emitted both ways when a theme also references it', async () => {
     // The option is the global altitude and the theme list is the switchable one;
     // both are stated so neither consumer loses the bundle.
-    const theme = defineQuasarTheme({ name: 'badge-demo', recipes: ['theme-test-badge'] })
+    const theme = defineQuasarTheme({
+      name: 'badge-demo',
+      recipes: ['theme-test-badge']
+    })
     const css = await cssFor(
       { recipes: ['theme-test-badge'], themes: [theme] },
       'q-badge'

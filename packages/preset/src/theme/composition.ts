@@ -42,47 +42,52 @@ export type CssDeclarations = Record<string, string | number>
 
 /** A replace-mode row: the selectors it redefines, and which of them to reset first. */
 export interface ReplaceRow {
-	selectors: Record<string, CssDeclarations>
-	/**
-	 * Selectors to reset before this row applies — resetting the properties the preset's own rule
-	 * declares for the selector. The map form states those properties explicitly. See the header.
-	 */
-	replace?: string[] | Record<string, string[]>
+  selectors: Record<string, CssDeclarations>
+  /**
+   * Selectors to reset before this row applies — resetting the properties the preset's own rule
+   * declares for the selector. The map form states those properties explicitly. See the header.
+   */
+  replace?: string[] | Record<string, string[]>
 }
 
 /** A part is either a plain map of selector → declarations, or a replace-mode row. */
 export type PartOverride = Record<string, CssDeclarations> | ReplaceRow
 
 const isReplaceRow = (part: PartOverride): part is ReplaceRow =>
-	typeof part === 'object' && part !== null && 'selectors' in part
+  typeof part === 'object' && part !== null && 'selectors' in part
 
-const isPartsSpec = (value: ComponentParts | QuasarPartsSpec): value is QuasarPartsSpec =>
-	typeof value === 'object' && value !== null && 'component' in value && 'parts' in value
+const isPartsSpec = (
+  value: ComponentParts | QuasarPartsSpec
+): value is QuasarPartsSpec =>
+  typeof value === 'object' &&
+  value !== null &&
+  'component' in value &&
+  'parts' in value
 
 /** Parts of one component, keyed by part name (`header`, `floating`, `root`, …). */
 export type ComponentParts = Record<string, PartOverride>
 
 export interface QuasarPartsSpec {
-	component: string
-	parts: ComponentParts
+  component: string
+  parts: ComponentParts
 }
 
 export interface QuasarRecipeSpec {
-	name: string
-	/** Parts keyed by component, exactly as `parts` in the preset options. */
-	parts: Record<string, ComponentParts>
+  name: string
+  /** Parts keyed by component, exactly as `parts` in the preset options. */
+  parts: Record<string, ComponentParts>
 }
 
 export interface QuasarThemeSpec {
-	name: string
-	/** The style whose tokens this theme starts from (`md3`, `md2`, …). Informational. */
-	extends?: string
-	/** Semantic roles: `{ primary: '#7e525f' }` → `--q-primary`. */
-	roles?: Record<string, string>
-	/** Component tokens: `{ btn: { radius: '12px' } }` → `--q-btn-radius`. */
-	component?: Record<string, Record<string, string | number>>
-	/** Recipe names this theme activates. */
-	recipes?: string[]
+  name: string
+  /** The style whose tokens this theme starts from (`md3`, `md2`, …). Informational. */
+  extends?: string
+  /** Semantic roles: `{ primary: '#7e525f' }` → `--q-primary`. */
+  roles?: Record<string, string>
+  /** Component tokens: `{ btn: { radius: '12px' } }` → `--q-btn-radius`. */
+  component?: Record<string, Record<string, string | number>>
+  /** Recipe names this theme activates. */
+  recipes?: string[]
 }
 
 /**
@@ -91,36 +96,39 @@ export interface QuasarThemeSpec {
  */
 const recipeRegistry = new Map<string, QuasarRecipeSpec>()
 
-export function defineQuasarParts(component: string, parts: ComponentParts): QuasarPartsSpec {
-	return { component, parts }
+export function defineQuasarParts(
+  component: string,
+  parts: ComponentParts
+): QuasarPartsSpec {
+  return { component, parts }
 }
 
 export function defineRecipe(
-	name: string,
-	spec: { parts: Record<string, ComponentParts> }
+  name: string,
+  spec: { parts: Record<string, ComponentParts> }
 ): QuasarRecipeSpec {
-	const recipe: QuasarRecipeSpec = { name, parts: spec.parts }
-	recipeRegistry.set(name, recipe)
-	return recipe
+  const recipe: QuasarRecipeSpec = { name, parts: spec.parts }
+  recipeRegistry.set(name, recipe)
+  return recipe
 }
 
 export function defineQuasarTheme(spec: QuasarThemeSpec): QuasarThemeSpec {
-	return spec
+  return spec
 }
 
 export function getRecipe(name: string): QuasarRecipeSpec | undefined {
-	return recipeRegistry.get(name)
+  return recipeRegistry.get(name)
 }
 
 const kebab = (value: string) => value.replace(/([A-Z])/g, '-$1').toLowerCase()
 
 interface Row {
-	selector: string
-	declarations: CssDeclarations
-	/** Properties to `revert` before the row applies; `null` in merge mode. */
-	reset: string[] | null
-	/** The theme that activated this row, if a theme's recipe contributed it. */
-	theme?: string
+  selector: string
+  declarations: CssDeclarations
+  /** Properties to `revert` before the row applies; `null` in merge mode. */
+  reset: string[] | null
+  /** The theme that activated this row, if a theme's recipe contributed it. */
+  theme?: string
 }
 
 /**
@@ -132,140 +140,152 @@ interface Row {
  * `all`, the blanket reset, because nothing narrower is known to drop.
  */
 function resetProperties(
-	replace: ReplaceRow['replace'],
-	selector: string,
-	declarations: CssDeclarations
+  replace: ReplaceRow['replace'],
+  selector: string,
+  declarations: CssDeclarations
 ): string[] | null {
-	if (replace === undefined) return null
-	const explicit = Array.isArray(replace) ? undefined : replace[selector]
-	const listed = Array.isArray(replace) ? replace.includes(selector) : explicit !== undefined
-	if (!listed) return null
-	const properties = explicit ?? registryProperties(selector) ?? ['all']
-	if (properties.includes('all')) return ['all']
-	const own = new Set(Object.keys(declarations).map(kebab))
-	return properties.filter((property) => !own.has(kebab(property)))
+  if (replace === undefined) return null
+  const explicit = Array.isArray(replace) ? undefined : replace[selector]
+  const listed = Array.isArray(replace)
+    ? replace.includes(selector)
+    : explicit !== undefined
+  if (!listed) return null
+  const properties = explicit ?? registryProperties(selector) ?? ['all']
+  if (properties.includes('all')) return ['all']
+  const own = new Set(Object.keys(declarations).map(kebab))
+  return properties.filter((property) => !own.has(kebab(property)))
 }
 
-function rowsFromParts(parts: Record<string, ComponentParts>, theme?: string): Row[] {
-	const rows: Row[] = []
-	for (const componentParts of Object.values(parts)) {
-		for (const part of Object.values(componentParts)) {
-			if (isReplaceRow(part)) {
-				for (const [selector, declarations] of Object.entries(part.selectors)) {
-					rows.push({
-						selector,
-						declarations,
-						reset: resetProperties(part.replace, selector, declarations),
-						theme
-					})
-				}
-				continue
-			}
-			for (const [selector, declarations] of Object.entries(part)) {
-				rows.push({ selector, declarations, reset: null, theme })
-			}
-		}
-	}
-	return rows
+function rowsFromParts(
+  parts: Record<string, ComponentParts>,
+  theme?: string
+): Row[] {
+  const rows: Row[] = []
+  for (const componentParts of Object.values(parts)) {
+    for (const part of Object.values(componentParts)) {
+      if (isReplaceRow(part)) {
+        for (const [selector, declarations] of Object.entries(part.selectors)) {
+          rows.push({
+            selector,
+            declarations,
+            reset: resetProperties(part.replace, selector, declarations),
+            theme
+          })
+        }
+        continue
+      }
+      for (const [selector, declarations] of Object.entries(part)) {
+        rows.push({ selector, declarations, reset: null, theme })
+      }
+    }
+  }
+  return rows
 }
 
 function renderRow(row: Row): string {
-	const lines: string[] = []
-	// `revert` rolls a property back past author CSS — Quasar's own floating-badge offsets — before
-	// the row's declarations apply. Only an explicit `replace` does this; a merge never can, which is
-	// the whole difference between altitudes 3 and 5. It is per property, not `all`: a blanket reset
-	// also reverts what the row never stated (see the header).
-	// `!important` because the preset's own part rows ship `!important` (a floating badge sets
-	// `position/top` that way). Without it the reset loses and `replace` silently does nothing —
-	// measured: position stayed `absolute`.
-	for (const property of row.reset ?? []) lines.push(`  ${kebab(property)}: revert !important;`)
-	// In replace mode the row's own declarations need `!important` too: a `revert !important` outranks
-	// an ordinary declaration of the same rule, so `z-index: 30` alone lost and the badge computed
-	// `auto` (measured).
-	const important = row.reset === null ? '' : ' !important'
-	for (const [property, value] of Object.entries(row.declarations)) {
-		lines.push(`  ${kebab(property)}: ${String(value)}${important};`)
-	}
-	// A theme activates its recipes by class, so their rows are emitted inside that class: an
-	// unscoped row would stay applied with the theme off, which is exactly the failure a theme is
-	// supposed to prevent.
-	const scope = row.theme === undefined ? '' : `.quasar-theme-${kebab(row.theme)}`
-	return `body${scope} ${row.selector} {\n${lines.join('\n')}\n}`
+  const lines: string[] = []
+  // `revert` rolls a property back past author CSS — Quasar's own floating-badge offsets — before
+  // the row's declarations apply. Only an explicit `replace` does this; a merge never can, which is
+  // the whole difference between altitudes 3 and 5. It is per property, not `all`: a blanket reset
+  // also reverts what the row never stated (see the header).
+  // `!important` because the preset's own part rows ship `!important` (a floating badge sets
+  // `position/top` that way). Without it the reset loses and `replace` silently does nothing —
+  // measured: position stayed `absolute`.
+  for (const property of row.reset ?? [])
+    lines.push(`  ${kebab(property)}: revert !important;`)
+  // In replace mode the row's own declarations need `!important` too: a `revert !important` outranks
+  // an ordinary declaration of the same rule, so `z-index: 30` alone lost and the badge computed
+  // `auto` (measured).
+  const important = row.reset === null ? '' : ' !important'
+  for (const [property, value] of Object.entries(row.declarations)) {
+    lines.push(`  ${kebab(property)}: ${String(value)}${important};`)
+  }
+  // A theme activates its recipes by class, so their rows are emitted inside that class: an
+  // unscoped row would stay applied with the theme off, which is exactly the failure a theme is
+  // supposed to prevent.
+  const scope =
+    row.theme === undefined ? '' : `.quasar-theme-${kebab(row.theme)}`
+  return `body${scope} ${row.selector} {\n${lines.join('\n')}\n}`
 }
 
 function renderTheme(theme: QuasarThemeSpec): string {
-	const lines: string[] = []
-	for (const [role, value] of Object.entries(theme.roles ?? {})) {
-		lines.push(`  --q-${kebab(role)}: ${value};`)
-	}
-	for (const [component, tokens] of Object.entries(theme.component ?? {})) {
-		for (const [token, value] of Object.entries(tokens)) {
-			lines.push(`  --q-${kebab(component)}-${kebab(token)}: ${String(value)};`)
-		}
-	}
-	if (lines.length === 0) return ''
-	// The subtree is named, not inherited: the token preflight restates `--q-*` on every element,
-	// so a role pinned on `body` alone would only reach `body` itself. `body.quasar-theme-x *`
-	// restores the reach inheritance used to give a theme, and keeps the documented altitude
-	// order — a theme is the higher rung, so its role pin shadows a tier-1 wrapper override
-	// below it. Two blocks, not a selector list, for the same reason as `subtreeBlock` in the
-	// token preflight: the theme block keeps its own exact selector.
-	const selector = `body.quasar-theme-${kebab(theme.name)}`
-	const body = lines.join('\n')
-	return `${selector} {\n${body}\n}\n${selector} * {\n${body}\n}`
+  const lines: string[] = []
+  for (const [role, value] of Object.entries(theme.roles ?? {})) {
+    lines.push(`  --q-${kebab(role)}: ${value};`)
+  }
+  for (const [component, tokens] of Object.entries(theme.component ?? {})) {
+    for (const [token, value] of Object.entries(tokens)) {
+      lines.push(`  --q-${kebab(component)}-${kebab(token)}: ${String(value)};`)
+    }
+  }
+  if (lines.length === 0) return ''
+  // The subtree is named, not inherited: the token preflight restates `--q-*` on every element,
+  // so a role pinned on `body` alone would only reach `body` itself. `body.quasar-theme-x *`
+  // restores the reach inheritance used to give a theme, and keeps the documented altitude
+  // order — a theme is the higher rung, so its role pin shadows a tier-1 wrapper override
+  // below it. Two blocks, not a selector list, for the same reason as `subtreeBlock` in the
+  // token preflight: the theme block keeps its own exact selector.
+  const selector = `body.quasar-theme-${kebab(theme.name)}`
+  const body = lines.join('\n')
+  return `${selector} {\n${body}\n}\n${selector} * {\n${body}\n}`
 }
 
 export interface CompositionOptions {
-	themes?: QuasarThemeSpec[]
-	/**
-	 * Parts applied globally, keyed by component. A value may be the raw part map or the result of
-	 * `defineQuasarParts`, so both `{ date: { header: { … } } }` and `{ date: defineQuasarParts(…) }`
-	 * are accepted.
-	 */
-	parts?: Record<string, ComponentParts | QuasarPartsSpec>
-	/** Recipe names applied globally, in addition to those a theme references. */
-	recipes?: string[]
+  themes?: QuasarThemeSpec[]
+  /**
+   * Parts applied globally, keyed by component. A value may be the raw part map or the result of
+   * `defineQuasarParts`, so both `{ date: { header: { … } } }` and `{ date: defineQuasarParts(…) }`
+   * are accepted.
+   */
+  parts?: Record<string, ComponentParts | QuasarPartsSpec>
+  /** Recipe names applied globally, in addition to those a theme references. */
+  recipes?: string[]
 }
 
-export function createCompositionPreflight(options: CompositionOptions): Preflight {
-	return {
-		getCSS: () => {
-			const blocks: string[] = []
+export function createCompositionPreflight(
+  options: CompositionOptions
+): Preflight {
+  return {
+    getCSS: () => {
+      const blocks: string[] = []
 
-			// Recipes first, then global parts: at equal specificity the later rule wins, so a part
-			// written for this app overrides a bundle it also enabled.
-			// A globally enabled recipe applies everywhere; one a theme references is emitted under
-			// that theme's body class, so it only exists while the theme is active.
-			for (const name of new Set(options.recipes ?? [])) {
-				const recipe = recipeRegistry.get(name)
-				if (!recipe) continue
-				blocks.push(...rowsFromParts(recipe.parts).map(renderRow))
-			}
-			for (const theme of options.themes ?? []) {
-				for (const name of new Set(theme.recipes ?? [])) {
-					const recipe = recipeRegistry.get(name)
-					if (!recipe) continue
-					blocks.push(...rowsFromParts(recipe.parts, theme.name).map(renderRow))
-				}
-			}
-			if (options.parts) blocks.push(...rowsFromParts(normalizeParts(options.parts)).map(renderRow))
+      // Recipes first, then global parts: at equal specificity the later rule wins, so a part
+      // written for this app overrides a bundle it also enabled.
+      // A globally enabled recipe applies everywhere; one a theme references is emitted under
+      // that theme's body class, so it only exists while the theme is active.
+      for (const name of new Set(options.recipes ?? [])) {
+        const recipe = recipeRegistry.get(name)
+        if (!recipe) continue
+        blocks.push(...rowsFromParts(recipe.parts).map(renderRow))
+      }
+      for (const theme of options.themes ?? []) {
+        for (const name of new Set(theme.recipes ?? [])) {
+          const recipe = recipeRegistry.get(name)
+          if (!recipe) continue
+          blocks.push(...rowsFromParts(recipe.parts, theme.name).map(renderRow))
+        }
+      }
+      if (options.parts)
+        blocks.push(
+          ...rowsFromParts(normalizeParts(options.parts)).map(renderRow)
+        )
 
-			for (const theme of options.themes ?? []) {
-				const css = renderTheme(theme)
-				if (css) blocks.push(css)
-			}
-			return blocks.join('\n')
-		}
-	}
+      for (const theme of options.themes ?? []) {
+        const css = renderTheme(theme)
+        if (css) blocks.push(css)
+      }
+      return blocks.join('\n')
+    }
+  }
 }
 
 /** The options accept both shapes; the emitter wants `component -> parts`. */
-function normalizeParts (
-	parts: Record<string, ComponentParts | QuasarPartsSpec>
+function normalizeParts(
+  parts: Record<string, ComponentParts | QuasarPartsSpec>
 ): Record<string, ComponentParts> {
-	return Object.fromEntries(
-		Object.entries(parts).map(([component, value]): [string, ComponentParts] =>
-			isPartsSpec(value) ? [component, value.parts] : [component, value]
-		)
-	)
+  return Object.fromEntries(
+    Object.entries(parts).map(([component, value]): [string, ComponentParts] =>
+      isPartsSpec(value) ? [component, value.parts] : [component, value]
+    )
+  )
 }

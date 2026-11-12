@@ -2,6 +2,7 @@ import type { Rule } from '@unocss/core'
 import type { StyleEntry } from '../theme/index.js'
 import { MaterialDesign2 } from './md2/index.js'
 import { MaterialDesign3 } from './md3/index.js'
+import { Raster } from './raster/index.js'
 import { Unstyled } from './unstyled/index.js'
 
 export interface QuasarStyleEntry {
@@ -22,11 +23,12 @@ export interface QuasarStyleEntry {
 // The entries are composed in their own folders — `md3/`, `md2/`, `unstyled/` —
 // so a style owns the rules tokens cannot express, and this module stays the
 // public surface (`Unstyled` re-exports the entry that carries the resets).
-export { MaterialDesign2, MaterialDesign3, Unstyled }
+export { MaterialDesign2, MaterialDesign3, Raster, Unstyled }
 
 export const QuasarStyleEntries: QuasarStyleEntry[] = [
   MaterialDesign3,
   MaterialDesign2,
+  Raster,
   Unstyled
 ]
 

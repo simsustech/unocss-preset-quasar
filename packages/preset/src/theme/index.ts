@@ -604,6 +604,160 @@ export const unstyledStyle: StyleEntry = {
   }
 }
 
-export const builtinStyles: StyleEntry[] = [md3Style, md2Style, unstyledStyle]
+/**
+ * Raster: same structure and palette as md3, different measure.
+ *
+ * The values are the ones the comps measured: 4px corners, a 28px control with a
+ * 48px hit area (the ADR-0008 floor is kept as `controlTarget`), two type voices
+ * (Geist for text, Geist Mono for figures), no shadow inside a list, and a
+ * 120ms standard curve with no spring.
+ */
+export const rasterStyle: StyleEntry = {
+  name: 'raster',
+  tokens: {
+    shape: {
+      cornerExtraSmall: '2px',
+      cornerSmall: '3px',
+      cornerMedium: '4px',
+      cornerLarge: '6px',
+      cornerExtraLarge: '8px',
+      cornerFull: '12px',
+      cornerCircle: '50%',
+      radiusXs: '2px',
+      radiusSm: '3px',
+      radiusMd: '4px',
+      radiusLg: '6px',
+      radiusXl: '8px',
+      radiusFull: '12px',
+      radiusCircle: '50%'
+    },
+    typography: {
+      fontFamily: 'Geist, system-ui, sans-serif',
+      displayLarge: '600 44px/1.08 Geist',
+      displayMedium: '600 36px/1.1 Geist',
+      displaySmall: '600 30px/1.12 Geist',
+      headlineLarge: '600 26px/1.15 Geist',
+      headlineMedium: '600 22px/1.2 Geist',
+      headlineSmall: '600 19px/1.22 Geist',
+      titleLarge: '600 17px/1.25 Geist',
+      titleMedium: '500 15px/1.3 Geist',
+      titleSmall: '500 13.5px/1.3 Geist',
+      bodyLarge: '400 15px/1.55 Geist',
+      bodyLargeTracking: '0',
+      bodyMedium: '400 13px/1.5 Geist',
+      bodySmall: '400 12px/1.45 Geist',
+      labelLarge: '500 13px/1.4 Geist',
+      labelMedium: '500 12px/1.4 Geist',
+      labelSmall: '500 10px/1.6 Geist Mono',
+      // Raster uses state layers sparingly: a hover is a tint, not a wash.
+      hoverOpacity: '0.04',
+      focusOpacity: '0.08',
+      pressedOpacity: '0.10',
+      draggedOpacity: '0.12'
+    },
+    elevation: {
+      // Depth is a contour, not a blur: only overlays lift, and they lift once.
+      elevationLevel0: 'none',
+      elevationLevel1: 'none',
+      elevationLevel2: '0 4px 10px -6px rgba(0,0,0,.22)',
+      elevationLevel3: '0 8px 18px -8px rgba(0,0,0,.26)',
+      elevationLevel4: '0 12px 26px -10px rgba(0,0,0,.30)',
+      elevationLevel5: '0 18px 36px -12px rgba(0,0,0,.34)'
+    },
+    sizing: {
+      spaceXs: '2px',
+      spaceSm: '4px',
+      spaceMd: '8px',
+      spaceLg: '12px',
+      spaceXl: '16px',
+      // Raster's labelled field pushes the value down by 20px, measured against
+      // its own 28px control rather than md3's 48px one.
+      fieldLabeledPaddingTop: '20px',
+      compIcon: '18px',
+      compSm: '20px',
+      compMd: '24px',
+      compLg: '32px'
+    },
+    motion: {
+      durationShort: '80ms',
+      durationMedium: '120ms',
+      durationLong: '200ms',
+      easingStandard: 'cubic-bezier(.2,0,0,1)',
+      easingDecelerate: 'cubic-bezier(0,0,0,1)',
+      easingAccelerate: 'cubic-bezier(.3,0,1,1)'
+    },
+    component: {
+      ...md3Style.tokens.component,
+      cardRadius: 'var(--q-radius-md)',
+      btnRadius: 'var(--q-radius-sm)',
+      btnTextTransform: 'none',
+      btnPaddingX: '10px',
+      btnPaddingY: '5px',
+      btnFontSize: '12.5px',
+      btnFontWeight: 500,
+      btnLineHeight: '1.2',
+      btnMinHeight: '2.24em',
+      // ADR-0008 keeps the 48dp floor: it moves from the visual side to the
+      // hit area, so a 28px button still has a 48px target.
+      controlHeight: '28px',
+      btnShadow: 'none',
+      btnPressedShadow: 'none',
+      btnPressedShadowLg: 'none',
+      btnOutlineBorder: '1px solid var(--q-outline-variant)',
+      btnOutlineColor: 'var(--q-on-surface)',
+      btnFlatColor: 'var(--q-on-surface)',
+      btnFlatPaddingX: '8px',
+      btnDensePadding: '0.14em',
+      btnRoundRadius: '50%',
+      btnRoundMinWidth: 'var(--q-control-height)',
+      btnRoundDenseMinWidth: 'var(--q-control-height)',
+      btnRoundedRadius: 'var(--q-radius-full)',
+      btnSquareRadius: '0',
+      btnPushRadius: '2px',
+      btnPushBorderBottom: '2px solid rgba(0,0,0,.14)',
+      fabSize: '40px',
+      fabMiniSize: '28px',
+      fabRadius: 'var(--q-radius-sm)',
+      // tabs: an underline, not a pill
+      tabIndicatorHeight: '2px',
+      tabIndicatorRadius: '0',
+      tabIndicatorBg: 'var(--q-primary)',
+      // lists: 30px one-line rows, aligning with the control height
+      itemMinHeight: '30px',
+      itemPaddingY: '4px',
+      itemDenseMinHeight: '26px',
+      itemGap: '10px',
+      itemActiveBg: 'var(--q-secondary-container)',
+      itemActiveColor: 'var(--q-on-secondary-container)',
+      separatorColor: 'var(--q-outline-variant)',
+      // fields
+      fieldMinHeight: '28px',
+      fieldBorderWidth: '1px',
+      fieldPaddingX: '8px',
+      fieldPaddingY: '6px 8px',
+      // toggles stay compact
+      toggleFontSize: '26px',
+      toggleDenseFontSize: '22px',
+      toggleTrackHeight: '0.9em',
+      toggleInnerWidth: '1.5em',
+      toggleTrackBorderRadius: 'calc(infinity * 1px)',
+      chipMinHeight: '20px',
+      badgeFontWeight: 500,
+      avatarFontSize: '11px',
+      toolbarMinHeight: '44px',
+      toolbarFontSize: '13px',
+      bannerMinHeight: '34px',
+      captionFontSize: '11px',
+      stepperFontSize: '11.5px'
+    }
+  }
+}
+
+export const builtinStyles: StyleEntry[] = [
+  md3Style,
+  md2Style,
+  rasterStyle,
+  unstyledStyle
+]
 
 export type { TokenBlock }

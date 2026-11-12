@@ -25,8 +25,10 @@ export const typographyRules: ComponentRule[] = [
     function* (_: unknown, { symbols }: any): Generator<any, void, any> {
       yield {
         [symbols.selector]: () => 'body',
+        // The style's own family, not a literal: a body rule that hardcoded
+        // Roboto made Raster render in Roboto while every field read Geist.
         'font-family':
-          "Roboto, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+          'var(--q-font-family, Roboto, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif)',
         // quasar: this value is Quasar's own, not a forked token
         'font-size': '14px',
         'line-height': 1.5,

@@ -1,0 +1,22 @@
+{
+  "name": "raster-gallery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --port 8137"
+  },
+  "dependencies": {
+    "@iconify-json/mdi": "^1.2.3",
+    "@quasar/extras": "^2.1.0",
+    "@unocss/preset-icons": "^66.11.0",
+    "quasar": "^2.35.1",
+    "unocss": "^66.11.0",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.10",
+    "sass-embedded": "^1.108.2",
+    "vite": "^8.3.4"
+  }
+}

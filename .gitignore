@@ -16,3 +16,12 @@ CHANGELOG.md
 
 # Generated parity work list (the ratchet source is test/fixtures/parity-baseline.json)
 packages/preset/test/parity-report.json
+
+# docs-showcase: the gallery's vendored checkout, build output and screenshots are
+# reproducible (sparse clone + build), so none of it is committed.
+docs-showcase/quasar/
+docs-showcase/gallery-app/node_modules/
+docs-showcase/gallery-app/dist/
+docs-showcase/gallery-app/src/examples/
+gallery-shots/
+gallery-report/
