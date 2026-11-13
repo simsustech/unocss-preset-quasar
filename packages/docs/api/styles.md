@@ -1,11 +1,12 @@
 # `/styles`
 
-The style-entry surface: the three built-ins, the bundle, and the runtime switch helpers.
+The style-entry surface: the four built-ins, the bundle, and the runtime switch helpers.
 
 ```ts
 import {
   MaterialDesign3,
   MaterialDesign2,
+  Raster,
   Unstyled,
   QuasarStyleEntries,
   setStyle,
@@ -19,8 +20,9 @@ import {
 | -------------------- | ------------------------ | ------------------------------------------------------------------ |
 | `MaterialDesign3`    | `QuasarStyleEntry`       | `{ name: 'md3', tokens }` — no rules                               |
 | `MaterialDesign2`    | `QuasarStyleEntry`       | `{ name: 'md2', tokens }` — no rules                               |
+| `Raster`             | `QuasarStyleEntry`       | `{ name: 'raster', tokens }` — no rules                            |
 | `Unstyled`           | `QuasarStyleEntry`       | `{ name: 'unstyled', tokens, rules }` — carries the literal resets |
-| `QuasarStyleEntries` | `QuasarStyleEntry[]`     | `[MaterialDesign3, MaterialDesign2, Unstyled]`                     |
+| `QuasarStyleEntries` | `QuasarStyleEntry[]`     | `[MaterialDesign3, MaterialDesign2, Raster, Unstyled]`             |
 | `setStyle(name)`     | `(name: string) => void` | swap the active body class                                         |
 | `getActiveStyle()`   | `() => string \| null`   | current style name, or `null`                                      |
 | `QuasarStyleEntry`   | type                     | the entry shape                                                    |

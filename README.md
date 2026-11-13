@@ -96,12 +96,13 @@ See the [Quasar Integration guide](https://simsustech.github.io/unocss-preset-qu
 
 ## Choosing a Style
 
-Styles are **token entries**, not parallel rule trees. The preset ships three named entries:
+Styles are **token entries**, not parallel rule trees. The preset ships four named entries:
 
 ```js
 import {
   MaterialDesign3, // Material You (recommended)
   MaterialDesign2, // Material Design 2
+  Raster, // dense contours, Geist, depth only on overlays
   Unstyled // structural only, no visual styling
 } from 'unocss-preset-quasar/styles'
 ```
@@ -110,7 +111,7 @@ You must say which ones ship — `QuasarPreset()` with neither `styles` nor `sty
 
 ```js
 QuasarPreset({ styles: [MaterialDesign3] }) // single style
-QuasarPreset({ styles: QuasarStyleEntries }) // all three, switchable
+QuasarPreset({ styles: QuasarStyleEntries }) // all four, switchable
 QuasarPreset({ styles: [MaterialDesign3, MaterialDesign2] }) // baseline + escape hatch
 ```
 
@@ -174,7 +175,7 @@ Missing token categories are defaulted to safe values (`transparent` / `none` / 
 | Feature                 | Description                                                                       |
 | ----------------------- | --------------------------------------------------------------------------------- |
 | **80+ components**      | QBtn, QCard, QDialog, QTable, QTree, QDate, QTime, and more — one rule tree       |
-| **3 style entries**     | MD3, MD2, Unstyled — token values, runtime-switchable, tree-shaken                |
+| **4 style entries**     | MD3, MD2, Raster, Unstyled — token values, runtime-switchable, tree-shaken        |
 | **MD3 color system**    | Dynamic tonal palette from a single source color                                  |
 | **Dark mode**           | Light and dark schemes as CSS variables, flipped by `body--dark`                  |
 | **5 elevation levels**  | MD3 spec vectors / Quasar's `$shadow-N`, plus tonal surfaces                      |
@@ -250,7 +251,7 @@ QuasarPreset({ style: MaterialDesign3 })
 // NEW — explicit, and the list decides what ships
 import { MaterialDesign3 } from 'unocss-preset-quasar/styles'
 QuasarPreset({ styles: [MaterialDesign3] })
-// or register all three and switch at runtime:
+// or register all four and switch at runtime:
 // QuasarPreset({ styles: QuasarStyleEntries })
 ```
 

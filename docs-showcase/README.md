@@ -52,22 +52,33 @@ node ../shot-gallery.mjs        # writes gallery-shots/, 84 PNGs
 
 `gallery-app` needs `sass-embedded` (the examples' own `<style lang="sass">`).
 
+The probes at the repo root are the re-runnable gates (`gallery-gate`,
+`spacing-audit`, `ref-diff`, `field-real`, `shot-gallery`, …). They find
+Playwright through the environment, never through a sibling checkout:
+`PLAYWRIGHT_MODULE` points at the module and `PLAYWRIGHT_BROWSERS_PATH` at the
+browser revisions; `probes/README.md` has the one-line install.
+
 ## What it proved
 
 - **393 `.q-btn`, 156 `.q-field`, 77 `.q-item`, 46 `.q-card`, 7 `.q-table`
   instances render** across 41 components and 230 curated examples.
 - **`--q-btn-radius` resolves to 3px** and the body font to `Geist`: the preset's
   Raster entry is what the markup is drawn with, not Quasar's own CSS.
-- **0 console errors**, in light and dark.
+- **0 console errors the gallery can cause**, in light and dark. Three
+  third-party hosts (`fonts.bunny.net`, `cdn.quasar.dev`, `youtube.com`) are
+  unreachable from a kernel sandbox because their TLS is intercepted and the
+  proxy's certificate is untrusted; `gallery-gate.mjs` names them instead of
+  failing on them, and `--insecure-tls` accepts the certificate so the gate can
+  prove the Geist woff2 really loads (5 files, measured).
 - The screenshots are the evidence. `gallery-shots/light-07-QCard.png` shows the
   card, `dark-11-QTable.png` the table in the dark scheme, and so on.
 
 ## What it caught (every one a real defect, fixed in the preset)
 
-| Symptom in the gallery                               | Cause                                                                       | Fix                                                                                |
-| ---------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Every control 200px wide, glyphs empty               | the icons resolved to `none`, and a `@hug`/width rule read an undefined var | icon mapper wired through `config.iconMapFn`, took `(icon: string)` not `({name})` |
-| Buttons in Roboto while fields were Geist            | `q-body` hardcoded `Roboto` in `core/typography/rules.ts`                   | rule now reads `var(--q-font-family, …)`                                           |
-| Gallery rendered as unstyled HTML                    | the gallery shell had no stylesheet                                         | `.rg-*` block using Raster tokens                                                  |
-| `quasar` resolved to the server build (plugins only) | alias pointed at the package root; the `node` condition wins                | alias to `quasar.client.js`                                                        |
-| Checkbox glyph clipped                               | `q-checkbox__inner` is 18px, `.q-icon` reads `--q-comp-icon`                | tracked as an open item, not yet fixed                                             |
+| Symptom in the gallery                               | Cause                                                                       | Fix                                                                                                                                   |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Every control 200px wide, glyphs empty               | the icons resolved to `none`, and a `@hug`/width rule read an undefined var | icon mapper wired through `config.iconMapFn`, took `(icon: string)` not `({name})`                                                    |
+| Buttons in Roboto while fields were Geist            | `q-body` hardcoded `Roboto` in `core/typography/rules.ts`                   | rule now reads `var(--q-font-family, …)`                                                                                              |
+| Gallery rendered as unstyled HTML                    | the gallery shell had no stylesheet                                         | `.rg-*` block using Raster tokens                                                                                                     |
+| `quasar` resolved to the server build (plugins only) | alias pointed at the package root; the `node` condition wins                | alias to `quasar.client.js`                                                                                                           |
+| Checkbox glyph clipped                               | `q-checkbox__inner` is 18px, `.q-icon` reads `--q-comp-icon`                | `__icon` gets a scoped `font-size: 0.5em`, and `__bg` fills the 18px box (`packages/preset/src/components/checkbox/rules.ts:136-180`) |

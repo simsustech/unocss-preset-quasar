@@ -57,6 +57,7 @@ export default defineConfig({
             { text: 'Overview', link: '/styles/overview' },
             { text: 'Material Design 3', link: '/styles/material-design-3' },
             { text: 'Material Design 2', link: '/styles/material-design-2' },
+            { text: 'Raster', link: '/styles/raster' },
             { text: 'Unstyled', link: '/styles/unstyled' },
             { text: 'Runtime Switching', link: '/styles/scoping' }
           ]

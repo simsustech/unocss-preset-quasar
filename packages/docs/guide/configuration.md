@@ -24,8 +24,9 @@ The styles that ship, as token entries. **The first entry is the baseline**; the
 import {
   MaterialDesign3,
   MaterialDesign2,
+  Raster,
   Unstyled,
-  QuasarStyleEntries // [md3, md2, unstyled]
+  QuasarStyleEntries // [md3, md2, raster, unstyled]
 } from 'unocss-preset-quasar/styles'
 ```
 

@@ -6,8 +6,9 @@ A style is a **token entry** — a named bundle of values, not a parallel copy o
 import {
   MaterialDesign3, // name: 'md3' — Material You (recommended)
   MaterialDesign2, // name: 'md2' — classic Material, matches quasar.css
+  Raster, // name: 'raster' — dense contours, Geist, depth only on overlays
   Unstyled, // name: 'unstyled' — structure only
-  QuasarStyleEntries // [MaterialDesign3, MaterialDesign2, Unstyled]
+  QuasarStyleEntries // [MaterialDesign3, MaterialDesign2, Raster, Unstyled]
 } from 'unocss-preset-quasar/styles'
 ```
 
@@ -19,7 +20,7 @@ Component rules state structure and read variables (`border-radius: var(--q-btn-
 
 | You want                                             | Pass                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------- |
-| All three, switchable at runtime                     | `styles: QuasarStyleEntries`                                              |
+| All four, switchable at runtime                      | `styles: QuasarStyleEntries`                                              |
 | Only MD3                                             | `styles: [MaterialDesign3]` or `style: MaterialDesign3`                   |
 | MD3 as baseline, offer a runtime escape hatch to MD2 | `styles: [MaterialDesign3, MaterialDesign2]`                              |
 | A bare foundation for your own design system         | `styles: [Unstyled]` (first = baseline: its resets apply unconditionally) |
@@ -47,8 +48,9 @@ getActiveStyle() // 'md2' | 'md3' | 'unstyled' | null
 
 Details, dark mode, and edge cases: [Runtime Switching](/styles/scoping).
 
-## The three built-ins
+## The four built-ins
 
 - [Material Design 3](/styles/material-design-3) — dynamic color, tonal surfaces, pill buttons
 - [Material Design 2](/styles/material-design-2) — quasar.css fidelity, minimal radii, uppercase buttons
+- [Raster](/styles/raster) — dense contours, Geist, depth only where something floats
 - [Unstyled](/styles/unstyled) — geometry without paint; the base for a custom design system

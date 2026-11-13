@@ -77,7 +77,7 @@ export default defineConfig(() => ({
 
 Two things are deliberately explicit:
 
-- **`styles` is required.** `QuasarPreset()` throws without it — the first entry becomes the baseline, the rest are runtime-switchable. Pass `QuasarStyleEntries` for all three built-ins, or a subset (`[MaterialDesign3]`) to ship less. See [Styles & Scoping](/architecture/style-configuration).
+- **`styles` is required.** `QuasarPreset()` throws without it — the first entry becomes the baseline, the rest are runtime-switchable. Pass `QuasarStyleEntries` for all four built-ins, or a subset (`[MaterialDesign3]`) to ship less. See [Styles & Scoping](/architecture/style-configuration).
 - **The `plugins` array must match `framework.plugins`.** The preset safelists CSS for plugin-generated UI; a plugin present in `framework` but missing from the preset works but renders unstyled. See [Plugins](/plugins/overview).
 
 ## 3. Verify
@@ -92,7 +92,7 @@ quasar dev
 
 ## Switching styles at runtime
 
-With all three entries listed, switching is one class swap:
+With all four entries listed, switching is one class swap:
 
 ```ts
 import { setStyle, getActiveStyle } from 'unocss-preset-quasar/styles'
