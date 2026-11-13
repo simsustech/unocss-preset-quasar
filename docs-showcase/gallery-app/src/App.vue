@@ -35,40 +35,42 @@
 
     <q-page-container>
       <q-page class="rg-page">
-        <div class="rg-side">
+        <nav class="rg-side" aria-label="Components">
           <a
-            v-for="s in shown"
-            :key="s.component"
-            :href="'#' + s.component"
-            :class="{ on: s.component === active }"
+            v-for="sec in shown"
+            :key="sec.component"
+            :href="'#' + sec.component"
+            :class="{ on: sec.component === active }"
           >
-            <span class="rg-dot" />
-            {{ s.component.replace(/^Q/, '') }}
-            <span class="rg-n">{{ s.examples.length }}</span>
+            <span class="rg-side-name">{{
+              sec.component.replace(/^Q/, '')
+            }}</span>
+            <span class="rg-n">{{ sec.examples.length }}</span>
           </a>
-        </div>
+        </nav>
 
-        <div class="rg-main" id="main">
+        <main class="rg-main" id="main">
           <section
-            v-for="s in shown"
-            :key="s.component"
-            :id="s.component"
+            v-for="sec in shown"
+            :key="sec.component"
+            :id="sec.component"
             class="rg-section"
           >
             <header class="rg-sh">
-              <h2>{{ s.component }}</h2>
-              <span class="rg-shn">{{ s.examples.length }} examples</span>
-              <a class="rg-anchor" :href="'#' + s.component">#</a>
+              <h2>{{ sec.component }}</h2>
+              <p class="rg-blurb">{{ blurb(sec.component) }}</p>
+              <span class="rg-shn">{{ sec.examples.length }} examples</span>
             </header>
-            <div v-for="ex in s.examples" :key="ex.name" class="rg-ex">
-              <div class="rg-exh">
-                <span class="rg-ext">{{ ex.name }}</span>
+
+            <div v-for="ex in sec.examples" :key="ex.name" class="rg-row">
+              <div class="rg-rowname">
+                <span>{{ spaced(ex.name) }}</span>
                 <span class="rg-exf">{{ ex.file }}</span>
               </div>
-              <component :is="ex.comp" />
+              <div class="rg-demo"><component :is="ex.comp" /></div>
             </div>
           </section>
-        </div>
+        </main>
       </q-page>
     </q-page-container>
   </q-layout>
@@ -80,6 +82,67 @@ import { Dark } from 'quasar'
 
 // every docs example, picked up as a component. This is Quasar's own markup.
 const mods = import.meta.glob('./examples/*/*.vue', { eager: true })
+
+// One line per component: what it is for, in the docs' own terms. A catalogue
+// that only lists names is a dump; a reader scanning 41 sections needs to know
+// why this one exists.
+const BLURBS = {
+  QBtn: 'Filled, flat, outline, push, glossy, round, square — one element, many paints.',
+  QInput:
+    'Text entry in every field design: filled, outlined, standout, borderless.',
+  QSelect: 'A dropdown over a list, with filtering, chips and clearable state.',
+  QField:
+    'The shared field frame that inputs, selects and pickers are built on.',
+  QCheckbox: 'An 18dp box, three states, with a real 48dp target.',
+  QToggle: 'A switch: track, handle and the state layer between them.',
+  QItem: 'One row of a list — avatar, label, caption, side slot.',
+  QCard: 'A surface with padding, sections and actions.',
+  QMenu: 'A floating panel anchored to a trigger, with its own layering.',
+  QDialog: 'A modal above a scrim, with focus trapped inside.',
+  QTabs: 'A horizontal row of views, with an indicator that follows selection.',
+  QTable: 'Rows, headers, pagination, selection and expansion.',
+  QToolbar: 'The bar above content: title, actions, breadcrumbs.',
+  QExpansionItem: 'A disclosure row that grows to reveal its own content.',
+  QBadge: 'A small count or label pinned to another element.',
+  QChip: 'A compact token: removable, clickable, iconed.',
+  QAvatar: 'A fixed square with an image, icon or initials inside.',
+  QIcon: 'The glyph primitive every other component draws from.',
+  QSeparator: 'A hairline that divides, horizontal or vertical.',
+  QBanner: 'A persistent inline message with its own actions.',
+  QPagination: 'Page navigation for a table or a list.',
+  QRating: 'Star, heart or icon ratings at half and full steps.',
+  QSlider: 'A continuous value between two bounds.',
+  QRange: 'Two thumbs on one track, for a span rather than a value.',
+  QLinearProgress: 'Determinate and indeterminate horizontal progress.',
+  QCircularProgress: 'The same progress on a ring.',
+  QSkeleton: 'A placeholder that holds the shape of loading content.',
+  QBreadcrumbs: 'The path a reader took, with the last step current.',
+  QTooltip: 'A hint that appears on hover or focus, anchored to its trigger.',
+  QSpinner: 'The indeterminate glyph for an unknown wait.',
+  QStepper: 'A task split into numbered steps, horizontal or vertical.',
+  QTimeline: 'Events in time order, on a rail.',
+  QTree: 'Nested nodes that expand in place.',
+  QCarousel: 'Paged content with arrows, dots or swipes.',
+  QKnob: 'A rotary control: a slider bent into a circle.',
+  QImg: 'An image frame with ratios, captions and an error state.',
+  QVideo: 'A video in a responsive frame.',
+  QHeader: 'The top region of a layout.',
+  QDrawer: 'A side panel, persistent or mini.',
+  QParallax: 'Depth on scroll, for a single hero region.',
+  QUploader: 'File selection, with a queue and per-file progress.'
+}
+
+const blurb = (component) => BLURBS[component] ?? ''
+
+/** CamelCase example name -> reading case: ButtonAlignment -> Button alignment. */
+const spaced = (name) =>
+  name
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/^([A-Z])/, (m) => m)
+    .replace(/Q([A-Z])/g, 'Q$1')
+    .toLowerCase()
+    .replace(/^\w/, (m) => m.toUpperCase())
+    .replace(/\bq(?=[a-z])/g, 'Q')
 
 const query = ref('')
 const theme = ref('light')
@@ -181,9 +244,10 @@ onMounted(() => {
 })
 </script>
 <style>
-/* The gallery's own chrome, drawn with the Raster tokens — and with CSS that a
-   2026 browser does not need workarounds for: logical properties, `color-mix`,
-   `clamp()`, `inset`, `gap`, a real scrollbar declaration for both engines. */
+/* A specimen sheet. The page holds 41 components and 230 examples, so its job is
+   wayfinding and legibility, not decoration: a margin column of names, a
+   continuous sheet of demonstrations divided by hairlines, and a type system
+   that steps down as you go in. No boxes around boxes. */
 :root {
   color-scheme: light dark;
 }
@@ -204,14 +268,14 @@ body {
   color: var(--q-on-primary);
 }
 
-/* One scrollbar declaration for both engines; the WebKit pair is the fallback. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--q-outline-variant) transparent;
 }
 
+/* ── masthead: one line, no second toolbar ───────────────────────────────── */
 .rg-header {
-  background: var(--q-surface-container-lowest);
+  background: var(--q-surface);
   border-block-end: 1px solid var(--q-outline-variant);
   color: var(--q-on-surface);
 }
@@ -221,38 +285,36 @@ body {
   align-items: center;
   gap: 0.75rem;
   padding-inline: 1.25rem;
-  block-size: 3rem;
+  block-size: 2.75rem;
 }
 
 .rg-brand {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
 }
 
 .rg-mark {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  border-radius: 0.1875rem;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: 0.125rem;
   background: var(--q-primary);
   color: var(--q-on-primary);
   display: grid;
   place-items: center;
-  font: 600 0.6875rem/1 var(--q-font-mono, ui-monospace);
+  font: 600 0.625rem/1 var(--q-font-mono, ui-monospace);
+  align-self: center;
 }
 
 .rg-title {
   font-weight: 600;
-  font-size: 0.84375rem;
+  font-size: 0.8125rem;
   letter-spacing: -0.01em;
 }
 
 .rg-ver {
   font: 400 0.65625rem/1 var(--q-font-mono, ui-monospace);
   color: var(--q-outline);
-  border: 1px solid var(--q-outline-variant);
-  border-radius: 0.125rem;
-  padding: 0.125rem 0.25rem;
 }
 
 .rg-sp {
@@ -263,7 +325,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  block-size: 1.75rem;
+  block-size: 1.625rem;
   padding-inline: 0.5rem;
   border: 1px solid var(--q-outline-variant);
   border-radius: 0.1875rem;
@@ -276,82 +338,61 @@ body {
   outline: none;
   font: inherit;
   font-size: 0.75rem;
-  inline-size: 10rem;
+  inline-size: 9rem;
   color: inherit;
 }
 
 .rg-seg {
   display: flex;
-  border: 1px solid var(--q-outline-variant);
-  border-radius: 0.1875rem;
-  overflow: clip;
+  gap: 0.75rem;
+  border: 0;
 }
 
 .rg-seg button {
   border: 0;
   background: transparent;
-  color: var(--q-on-surface-variant);
-  block-size: 1.75rem;
-  padding-inline: 0.625rem;
+  color: var(--q-outline);
   font: 500 0.75rem/1 inherit;
+  padding: 0.25rem 0;
   cursor: pointer;
+  border-block-end: 2px solid transparent;
 }
 
 .rg-seg button.on {
-  background: var(--q-on-surface);
-  color: var(--q-surface);
+  color: var(--q-on-surface);
+  border-block-end-color: var(--q-primary);
 }
 
-.rg-crumbs {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  block-size: 2rem;
-  padding-inline: 1.25rem;
-  border-block-start: 1px solid var(--q-outline-variant);
-  font: 400 0.65625rem/1 var(--q-font-mono, ui-monospace);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--q-outline);
-}
-
-.rg-crumbs .rg-sec {
-  color: var(--q-on-surface-variant);
-}
-
-.rg-count {
-  margin-inline-start: auto;
-  color: var(--q-on-surface-variant);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
+/* ── the catalogue: margin column + sheet ───────────────────────────────── */
 .rg-page {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  align-items: start;
 }
 
 .rg-side {
   position: sticky;
-  inset-block-start: 5rem;
-  inline-size: 11.875rem;
-  flex: none;
-  padding: 1rem 0.625rem 2.5rem 1rem;
-  border-inline-end: 1px solid var(--q-outline-variant);
-  block-size: calc(100dvh - 5rem);
+  inset-block-start: 2.75rem;
+  block-size: calc(100dvh - 2.75rem);
   overflow: auto;
+  padding-block: 1rem 3rem;
+  padding-inline: 1.25rem 1rem;
+  border-inline-end: 1px solid var(--q-outline-variant);
 }
 
 .rg-side a {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
-  block-size: 1.625rem;
+  padding-block: 0.1875rem;
   font-size: 0.78125rem;
-  color: var(--q-on-surface-variant);
+  color: var(--q-outline);
   text-decoration: none;
-  border-radius: 0.125rem;
-  padding-inline-end: 0.5rem;
+  border-radius: 0;
+}
+
+.rg-side a:hover {
+  color: var(--q-on-surface);
 }
 
 .rg-side a.on {
@@ -362,139 +403,143 @@ body {
   margin-inline-start: -0.5rem;
 }
 
-.rg-dot {
-  inline-size: 0.25rem;
-  block-size: 0.25rem;
-  border-radius: 0.0625rem;
-  background: var(--q-outline-variant);
-  flex: none;
+.rg-side-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rg-n {
   margin-inline-start: auto;
   font: 400 0.625rem/1 var(--q-font-mono, ui-monospace);
-  color: var(--q-outline);
+  color: var(--q-outline-variant);
 }
 
 .rg-main {
-  flex: 1;
-  min-inline-size: 0;
-  padding-inline: 1.5rem;
-  padding-block-end: 5rem;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+  padding-block-end: 6rem;
 }
 
-/* Section headers: the measure scales with the viewport instead of three breakpoints. */
+/* A section opens with its name at display size, one factual line under it, and
+   a hairline. No label above the name, no box around the block. */
 .rg-section {
-  padding-block: clamp(1.25rem, 2vw, 1.75rem) 0.5rem;
-  border-block-start: 1px solid var(--q-outline-variant);
+  padding-block-start: clamp(1.75rem, 3vw, 2.75rem);
 }
-.rg-section:first-of-type {
-  border-block-start: 0;
+
+.rg-section + .rg-section {
+  border-block-start: 1px solid var(--q-outline-variant);
 }
 
 .rg-sh {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
   align-items: baseline;
-  gap: 0.625rem;
-  margin-block: 0 0.375rem;
 }
 
 .rg-sh h2 {
-  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.0625rem);
+  font-size: clamp(1.125rem, 1rem + 0.9vw, 1.4375rem);
   font-weight: 600;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   margin: 0;
   text-wrap: balance;
 }
 
+.rg-blurb {
+  grid-column: 1;
+  margin: 0.25rem 0 0;
+  max-inline-size: 56ch;
+  color: var(--q-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
 .rg-shn {
+  grid-column: 2;
+  grid-row: 1;
   font: 400 0.65625rem/1 var(--q-font-mono, ui-monospace);
   color: var(--q-outline);
+  font-variant-numeric: tabular-nums;
 }
 
-.rg-anchor {
-  margin-inline-start: auto;
-  font: 400 0.75rem/1 var(--q-font-mono, ui-monospace);
-  color: var(--q-outline-variant);
-  text-decoration: none;
-  opacity: 0;
-  transition: opacity 120ms var(--q-easing-standard);
+/* ── one example: a name in the margin, the demonstration beside it ─────── */
+.rg-row {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 0 clamp(1rem, 2vw, 2rem);
+  padding-block: 0.875rem;
+  border-block-start: 1px solid
+    color-mix(in oklab, var(--q-outline-variant) 55%, transparent);
+  align-items: start;
 }
 
-.rg-section:hover .rg-anchor,
-.rg-anchor:focus-visible {
-  opacity: 1;
+.rg-sh {
+  padding-block-end: clamp(0.75rem, 1.4vw, 1.25rem);
 }
 
-.rg-ex {
-  margin-block-start: 0.875rem;
-  border: 1px solid var(--q-outline-variant);
-  border-radius: 0.1875rem;
-  overflow: clip;
-  background: var(--q-surface);
-  container-type: inline-size;
-}
-
-.rg-exh {
+.rg-rowname {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.375rem 0.625rem;
-  border-block-end: 1px solid var(--q-outline-variant);
-  background: var(--q-surface-container-low);
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-block-start: 0.125rem;
 }
 
-.rg-ext {
-  font-size: 0.75rem;
+.rg-rowname span:first-child {
+  font-size: 0.78125rem;
   font-weight: 500;
-  color: var(--q-on-surface);
+  line-height: 1.3;
 }
 
 .rg-exf {
-  margin-inline-start: auto;
-  font: 400 0.65625rem/1 var(--q-font-mono, ui-monospace);
+  font: 400 0.6875rem/1.3 var(--q-font-mono, ui-monospace);
   color: var(--q-outline);
 }
 
-/* Narrow: the side menu becomes a horizontal chip row, which is what a phone
-   actually needs, and the section headers stop being uppercase labels. */
-@container (max-width: 34rem) {
-  .rg-exh {
-    flex-wrap: wrap;
-  }
+.rg-demo {
+  min-inline-size: 0;
+  padding-block-start: 0.0625rem;
 }
 
-@media (max-width: 60rem) {
+/* One hairline between examples, and one under the header — the sheet's only
+   dividing device. A card around each example would be a box around a box. */
+
+/* Narrow: the margin column becomes a horizontal index, and each example
+   stacks — the name above its own demonstration. */
+@media (max-width: 56rem) {
+  .rg-page {
+    display: block;
+  }
+
   .rg-side {
     position: static;
-    inline-size: 100%;
     block-size: auto;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
-    padding: 0.75rem;
+    gap: 0.25rem 0.75rem;
+    padding: 0.75rem 1rem;
     border-inline-end: 0;
     border-block-end: 1px solid var(--q-outline-variant);
   }
+
   .rg-side a {
-    block-size: auto;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--q-outline-variant);
+    padding-block: 0.125rem;
   }
   .rg-side a.on {
     box-shadow: none;
     background: var(--q-secondary-container);
+    padding-inline: 0.375rem;
+    margin-inline-start: 0;
     color: var(--q-on-secondary-container);
   }
-  .rg-page {
-    display: block;
-  }
-  .rg-main {
-    padding-inline: 0.75rem;
-  }
-  .rg-search input,
-  .rg-ver {
+  .rg-n {
     display: none;
+  }
+  .rg-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .rg-search input {
+    inline-size: 6rem;
   }
 }
 

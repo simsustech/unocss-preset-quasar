@@ -83,7 +83,7 @@ for (const theme of ['light', 'dark']) {
   }
   const info = await page.evaluate(() => ({
     sections: document.querySelectorAll('.rg-section').length,
-    examples: document.querySelectorAll('.rg-ex').length,
+    examples: document.querySelectorAll('.rg-row').length,
     qBtns: document.querySelectorAll('.q-btn').length,
     qFields: document.querySelectorAll('.q-field').length,
     qItems: document.querySelectorAll('.q-item').length,
