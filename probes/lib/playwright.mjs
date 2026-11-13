@@ -11,19 +11,25 @@ export const DIST = resolve(REPO, 'docs-showcase/gallery-app/dist')
 
 const require = createRequire(resolve(REPO, 'package.json'))
 
+/** A package root is a plausible thing to point PLAYWRIGHT_MODULE at; resolve its entry file. */
+function moduleEntry(candidate) {
+  try {
+    return require.resolve(candidate)
+  } catch {
+    if (!isAbsolute(candidate)) return null
+    for (const entry of ['index.js', 'index.mjs', 'index.cjs']) {
+      const file = resolve(candidate, entry)
+      if (existsSync(file)) return file
+    }
+    return null
+  }
+}
+
 /** Where Playwright itself comes from: the env var first, the repo's packages second. */
 function resolveModule() {
   const env = process.env.PLAYWRIGHT_MODULE
   if (env) {
-    if (isAbsolute(env)) return { label: env, file: env }
-    try {
-      return {
-        label: `${env} (from PLAYWRIGHT_MODULE)`,
-        file: require.resolve(env)
-      }
-    } catch {
-      return { label: `${env} (from PLAYWRIGHT_MODULE)`, file: null }
-    }
+    return { label: `${env} (from PLAYWRIGHT_MODULE)`, file: moduleEntry(env) }
   }
   for (const name of ['playwright', 'playwright-core']) {
     for (const from of [REPO, resolve(REPO, 'packages/preset')]) {
