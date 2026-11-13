@@ -127,10 +127,10 @@ export const dateRules = [
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark`,
-        color: 'var(--q-on-surface)',
+        color: 'var(--q-dark-on-surface)',
         'border-color': 'rgba(255, 255, 255, 0.28)',
         'background-color':
-          'color-mix(in oklab, var(--q-surface-container) var(--q-bg-opacity), transparent)',
+          'color-mix(in oklab, var(--q-dark-surface-container) var(--q-bg-opacity), transparent)',
         'box-shadow':
           '0 1px 5px rgba(255, 255, 255, 0.2), 0 2px 2px rgba(255, 255, 255, 0.14), 0 3px 1px -2px rgba(255, 255, 255, 0.12)'
       }

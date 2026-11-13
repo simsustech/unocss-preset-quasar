@@ -65,7 +65,13 @@ describe('QList spec conformance', () => {
       [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find(
         ([, selector]) => selector.trim() === '.q-item__label--header'
       )?.[2] ?? ''
-    expect(block).toContain('color:var(--q-on-surface-variant)')
+    // Deliberate divergence from the reference's named token: header and caption
+    // text derive from the label's own colour, so a caller-supplied surface
+    // (the docs' `bg-grey-9 text-white` list) stays legible. 68% clears 4.5:1 on
+    // a light surface; the reference's 54% measured 3.73:1.
+    expect(block).toContain(
+      'color:color-mix(in srgb, currentColor 68%, transparent)'
+    )
     expect(block).not.toContain('font-weight:600')
   })
 

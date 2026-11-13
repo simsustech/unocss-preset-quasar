@@ -37,8 +37,8 @@ export const listRules = [
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark`,
-        color: 'var(--q-on-surface)',
-        'border-color': 'var(--q-outline)'
+        color: 'var(--q-dark-on-surface)',
+        'border-color': 'var(--q-dark-outline)'
       }
       yield {
         [symbols.selector]: (selector) =>

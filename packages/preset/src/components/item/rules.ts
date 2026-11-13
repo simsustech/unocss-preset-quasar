@@ -270,9 +270,13 @@ export const itemRules = [
         [symbols.selector]: (selector) => `${selector}__label--caption`,
         // quasar: relative caption scaling, not a type role
         'font-size': '0.75em',
-        // Spec: supporting text is on-surface-variant (was a 70% currentColor
-        // opacity, which washed out against the label colour).
-        color: 'var(--q-on-surface-variant)'
+        // The caption derives from the label it sits under, so it survives a
+        // caller-supplied surface. A named token assumed the surface was the
+        // scheme's own: in the docs' `bg-grey-9 text-white` list it painted a
+        // light-mode #3f4949 on #424242 — 1.08:1, measured over 230 docs
+        // examples. 68% (not the reference's 54%) because 54% measures 3.73:1
+        // on a light surface, below the 4.5 floor for 12px text.
+        color: 'color-mix(in srgb, currentColor 68%, transparent)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__label--header`,
@@ -283,7 +287,8 @@ export const itemRules = [
         'line-height': '1.25rem',
         'letter-spacing': '0.01786em',
         padding: 'var(--q-space-lg)',
-        color: 'var(--q-on-surface-variant)'
+        // Same governance as the caption above.
+        color: 'color-mix(in srgb, currentColor 68%, transparent)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__label--header`,
@@ -293,7 +298,7 @@ export const itemRules = [
         'line-height': 'calc(var(--spacing) * 5)',
         'letter-spacing': '0.01786em',
         padding: '16px',
-        color: 'var(--q-on-surface-variant)'
+        color: 'color-mix(in srgb, currentColor 68%, transparent)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__label--inset`

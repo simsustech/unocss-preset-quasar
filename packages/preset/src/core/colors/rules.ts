@@ -70,10 +70,10 @@ function generateColorRules(
     if (!darkScoped) {
       rules.push(
         rule(new RegExp(`^text-${name}$`), () => ({
-          color: `var(--q-${name})`
+          color: `var(--q-${name}) !important`
         })),
         rule(new RegExp(`^bg-${name}$`), () => ({
-          'background-color': `var(--q-${name})`
+          'background-color': `var(--q-${name}) !important`
         }))
       )
       continue
@@ -86,10 +86,10 @@ function generateColorRules(
     ] as const) {
       rules.push(
         rule(new RegExp(`^${prefix}-${name}$`), function* (_, { symbols }) {
-          yield { [property]: `var(--q-${name})` }
+          yield { [property]: `var(--q-${name}) !important` }
           yield {
             [symbols.selector]: (sel: string) => `.body--dark ${sel}`,
-            [property]: `var(--q-${name})`
+            [property]: `var(--q-${name}) !important`
           }
           // Quasar's `color="primary"` prop paints `bg-primary text-white`.
           // The brand tokens flip to light tints in dark mode, so that white
@@ -103,7 +103,7 @@ function generateColorRules(
             yield {
               [symbols.selector]: (sel: string) =>
                 `.body--dark ${sel}.text-white`,
-              color: `var(--q-${on})`
+              color: `var(--q-${on}) !important`
             }
           }
         })
@@ -143,9 +143,9 @@ export const colorRules: ComponentRule[] = [
 
   // --- Names the engine would otherwise resolve itself ---
   rule(/^bg-light-blue$/, () => ({
-    'background-color': `color-mix(in srgb, ${lightBlue} var(--q-bg-opacity), transparent)`
+    'background-color': `color-mix(in srgb, ${lightBlue} var(--q-bg-opacity), transparent) !important`
   })),
   rule(/^text-light-blue$/, () => ({
-    color: `color-mix(in srgb, ${lightBlue} var(--q-text-opacity), transparent)`
+    color: `color-mix(in srgb, ${lightBlue} var(--q-text-opacity), transparent) !important`
   }))
 ]

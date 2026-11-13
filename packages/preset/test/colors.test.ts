@@ -28,49 +28,49 @@ describe('colorRules', () => {
   it('text-primary sets color to --q-primary', () => {
     const css = matchRule('text-primary')
     expect(css).toBeDefined()
-    expect(css!.color).toBe('var(--q-primary)')
+    expect(css!.color).toBe('var(--q-primary) !important')
   })
 
   it('bg-primary sets background-color to --q-primary', () => {
     const css = matchRule('bg-primary')
     expect(css).toBeDefined()
-    expect(css!['background-color']).toBe('var(--q-primary)')
+    expect(css!['background-color']).toBe('var(--q-primary) !important')
   })
 
   it('text-secondary sets color to --q-secondary', () => {
     const css = matchRule('text-secondary')
     expect(css).toBeDefined()
-    expect(css!.color).toBe('var(--q-secondary)')
+    expect(css!.color).toBe('var(--q-secondary) !important')
   })
 
   it('text-accent sets color to --q-accent', () => {
     const css = matchRule('text-accent')
     expect(css).toBeDefined()
-    expect(css!.color).toBe('var(--q-accent)')
+    expect(css!.color).toBe('var(--q-accent) !important')
   })
 
   it('bg-surface sets background-color to --q-surface', () => {
     const css = matchRule('bg-surface')
     expect(css).toBeDefined()
-    expect(css!['background-color']).toBe('var(--q-surface)')
+    expect(css!['background-color']).toBe('var(--q-surface) !important')
   })
 
   it('text-on-primary sets color to --q-on-primary', () => {
     const css = matchRule('text-on-primary')
     expect(css).toBeDefined()
-    expect(css!.color).toBe('var(--q-on-primary)')
+    expect(css!.color).toBe('var(--q-on-primary) !important')
   })
 
   it('bg-error sets background-color to --q-error', () => {
     const css = matchRule('bg-error')
     expect(css).toBeDefined()
-    expect(css!['background-color']).toBe('var(--q-error)')
+    expect(css!['background-color']).toBe('var(--q-error) !important')
   })
 
   it('text-outline-variant sets color to --q-outline-variant', () => {
     const css = matchRule('text-outline-variant')
     expect(css).toBeDefined()
-    expect(css!.color).toBe('var(--q-outline-variant)')
+    expect(css!.color).toBe('var(--q-outline-variant) !important')
   })
 
   it('returns undefined for unknown selectors', () => {
@@ -92,7 +92,9 @@ describe('colorRules', () => {
     }
     // The symbol-keyed yield carries the selector as its key, not a `selector`
     // property — read it off the values.
-    const pairing = yields.find((y) => y.color === 'var(--q-on-primary)')
+    const pairing = yields.find(
+      (y) => y.color === 'var(--q-on-primary) !important'
+    )
     expect(pairing, 'an on-primary pairing yield exists').toBeDefined()
     const selectorFor = Object.values(pairing!).find(
       (value) => typeof value === 'function'

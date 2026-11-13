@@ -539,6 +539,12 @@ export const sliderRules = [
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__text`,
+        // The bubble's fill is `currentColor` — the slider's own brand colour,
+        // which the caller picks (`color="green"`, `color="red"`) — so no scheme
+        // role can be the right ink for it: `on-primary` is near-black in dark
+        // mode and measured 1.71:1 on a light-green fill. The reference states
+        // white, and white is the only ink that is right for the fills a caller
+        // actually chooses (the mid-tone palette).
         color: '#fff',
         'font-size': 'var(--q-body-small-size)'
       }

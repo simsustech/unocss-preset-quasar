@@ -176,6 +176,26 @@ export const quasarValueExtractor: Extractor = {
       classes.add(match[1])
     }
 
+    // `color="brown-5"` / `color="red-10"` -> `bg-brown-5`, `text-brown-5`.
+    //
+    // Quasar's `color` prop composes a class from the value at runtime
+    // (`q-btn` gains `bg-brown-5 text-white`), so a numbered palette shade never
+    // appears in the source. The safelist carries one bare name per family, but
+    // not the 1–14 shades, so `color="brown-5"` rendered with no CSS at all —
+    // measured in the docs gallery, where four buttons per row use shades.
+    // Deriving from the value keeps the sheet tree-shaken: only the shades an
+    // app actually names are emitted.
+    for (const match of code.matchAll(
+      /(?<![\w-])(?::|v-bind:)?(?:color|text-color|background-color)\s*=\s*["'`]([^"'`]+)["'`]/g
+    )) {
+      const value = literal(match[0] ?? '', match[1])
+      if (value === null) continue
+      // A shade is `family` + `-` + `1..14`; a bare name is already safelisted.
+      if (!/^[a-z][a-z-]*-\d{1,2}$/.test(value)) continue
+      classes.add(`bg-${value}`)
+      classes.add(`text-${value}`)
+    }
+
     // transition-show="scale" -> the six classes Quasar's transition adds.
     for (const match of code.matchAll(
       /(?<![\w-])(?::|v-bind:)?transition(?:-(?:show|hide|prev|next))?\s*=\s*["'`]([^"'`]+)["'`]/g

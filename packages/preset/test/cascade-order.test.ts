@@ -48,8 +48,15 @@ describe('utility vs component cascade order', () => {
   it('still emits both the component rule and the utility', async () => {
     const css = await cssFor('q-btn bg-secondary')
     // The utility may lead a selector list rather than own a block of its own.
+    //
+    // `!important` is the reference's own shape (596 of its 625 colour
+    // utilities carry it), and it is what makes a utility beat a component rule
+    // whatever the specificity: Quasar paints a tab bar `bg-primary text-white`
+    // and its active-tab rule states no colour at all, while this preset's
+    // `.q-tab.q-tab--active` does. Without the flag the component won and the
+    // label measured 1.00:1 on its own fill.
     expect(css).toMatch(
-      /\.bg-secondary[^{}]*\{background-color:var\(--q-secondary\);\}/
+      /\.bg-secondary[^{}]*\{background-color:var\(--q-secondary\) !important;\}/
     )
     expect(css).toContain('.q-btn{')
   })

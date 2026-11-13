@@ -62,7 +62,20 @@ export const layoutRules = [
       yield {
         [symbols.selector]: (selector) => `${selector}__section--marginal`,
         'background-color': 'var(--q-surface-container-low)',
+        // The reference states `color: #fff` here, because its default fill is
+        // the primary. This preset's default fill is a surface container, so the
+        // scheme ink is right for it — and wrong the moment a caller paints the
+        // bar a brand colour, which the docs do constantly (`bg-purple`,
+        // `bg-primary`). Measured: the bar's dark ink on `bg-purple` was 2.72:1
+        // while quasar.css was 6.3:1. A caller that names a fill gets the
+        // reference's white; a caller that names a text colour still wins, because
+        // the colour utilities carry `!important`.
         color: 'var(--q-on-surface)'
+      }
+      yield {
+        [symbols.selector]: (selector) =>
+          `${selector}__section--marginal[class*='bg-']`,
+        color: '#fff'
       }
       yield {
         [symbols.selector]: (selector) =>

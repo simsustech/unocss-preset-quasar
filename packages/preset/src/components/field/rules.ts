@@ -569,33 +569,33 @@ export const fieldRules = [
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark .q-field__native`,
-        color: 'var(--q-on-surface-variant)'
+        color: 'var(--q-dark-on-surface-variant)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark .q-field__prefix`,
-        color: 'var(--q-on-surface-variant)'
+        color: 'var(--q-dark-on-surface-variant)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark .q-field__suffix`,
-        color: 'var(--q-on-surface-variant)'
+        color: 'var(--q-dark-on-surface-variant)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark .q-field__input`,
-        color: 'var(--q-on-surface-variant)'
+        color: 'var(--q-dark-on-surface-variant)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark .q-field__bottom`,
-        color: 'var(--q-on-surface-variant)'
+        color: 'var(--q-dark-on-surface-variant)'
       }
       yield {
         [symbols.selector]: (selector) =>
           `${selector}--dark .q-field__marginal`,
-        color: 'var(--q-on-surface-variant)'
+        color: 'var(--q-dark-on-surface-variant)'
       }
       yield {
         [symbols.selector]: (selector) =>
           `${selector}--dark:not(.q-field--highlighted) .q-field__label`,
-        color: 'var(--q-on-surface-variant)'
+        color: 'var(--q-dark-on-surface-variant)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dense`,

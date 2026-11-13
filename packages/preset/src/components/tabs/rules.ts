@@ -280,6 +280,23 @@ export const tabsRules = [
         color: 'var(--q-primary)'
       }
       yield {
+        // On a colour-filled bar (`bg-primary text-white`, `bg-purple`, `bg-teal
+        // …`) the reference states NO active colour: the label inherits the
+        // bar's own. An explicit primary on the tab therefore measured primary
+        // on primary — 1.00:1 — in Quasar's own docs examples, while a plain
+        // bar's selected tab needs the explicit colour because the base
+        // `.q-tab { color: inherit }` would otherwise win the cascade.
+        //
+        // So the explicit colour stays (parity asserts it) and this override
+        // restores inheritance only when the bar carries a colour utility:
+        // 0,4,0 with the guard beats the 0,2,0 active rule. Attribute substring
+        // matching covers all ~600 palette names and their 14 shades; an
+        // enumeration of `:not()` clauses could not.
+        [symbols.selector]: (selector) =>
+          `.q-tabs[class*='text-'] ${selector}.q-tab--active, .q-tabs[class*='bg-'] ${selector}.q-tab--active`,
+        color: 'inherit'
+      }
+      yield {
         [symbols.selector]: (selector) => `${selector}--inactive`,
         opacity: '0.85'
       }

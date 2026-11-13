@@ -32,7 +32,7 @@ const srv = createServer(async (q, r) => {
     r.end('')
   }
 })
-await new Promise((r) => srv.listen(8137, '127.0.0.1', r))
+await new Promise((r) => srv.listen(8141, '127.0.0.1', r))
 
 const browser = await chromium.launch({
   args: ['--no-zygote', '--in-process-gpu', '--disable-gpu', '--no-sandbox']
@@ -50,7 +50,7 @@ for (const theme of ['light', 'dark']) {
   page.on('pageerror', (e) =>
     errors.push('pageerror: ' + e.message.slice(0, 120))
   )
-  await page.goto('http://127.0.0.1:8137/', {
+  await page.goto('http://127.0.0.1:8141/', {
     waitUntil: 'load',
     timeout: 90000
   })

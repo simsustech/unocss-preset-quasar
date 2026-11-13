@@ -418,7 +418,7 @@ export const tableRules = [
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark tbody td:before`,
-        'background-color': 'var(--q-on-surface)',
+        'background-color': 'var(--q-dark-on-surface)',
         opacity: 'var(--q-hover-opacity-dark, 0.12)'
       }
       yield {

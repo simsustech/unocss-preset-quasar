@@ -214,10 +214,10 @@ export const editorRules = [
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dark`,
-        color: 'var(--q-on-surface)',
+        color: 'var(--q-dark-on-surface)',
         'border-color':
           'color-mix(in srgb, var(--colors-white, #fff) var(--q-border-opacity), transparent)',
-        'background-color': 'var(--q-surface-container)'
+        'background-color': 'var(--q-dark-surface-container)'
       }
       yield {
         [symbols.selector]: (selector) =>
