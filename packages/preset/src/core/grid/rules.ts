@@ -200,18 +200,24 @@ export const gridRules = [
   // gutters: single capture -> wind4 spacing steps, as the reference emits them
   [
     /^q-(col-)?gutter-([a-z]+)$/,
-    function* ([, , size]: string[]) {
-      // quasar.css states the plain class on BOTH axes: `.q-col-gutter-md` is
-      // `margin-left/margin-top: -16px` on the container plus
-      // `padding-left/padding-top: 16px` on every child — a two-axis gutter.
-      // Emitting only `column-gap` here dropped the vertical half, so wrapped
-      // rows touched: pet cards in petboarding's grid got a 16px channel
-      // sideways and 0px between rows (measured 2026-10-06). The gap pair is
-      // this preset's form of the same relationship — and unlike the negative
-      // margin pair it keeps card backgrounds flush with the page padding
-      // instead of bleeding them 16px outside it. `-x-`/`-y-` keep one axis.
-      const gap = `calc(var(--spacing) * ${GUTTER_STEPS[size] ?? 0})`
-      yield { 'column-gap': gap, 'row-gap': gap }
+    function* ([, col, size]: string[], { symbols }: any) {
+      // Quasar's gutter is a negative margin on the container pair with a
+      // positive margin on every child — one mechanism that works on BOTH a
+      // flex row and a `display: block` container. `gap` is not a substitute:
+      // it does nothing on block, which is how Quasar's own docs examples
+      // (`<div class="q-pa-md q-gutter-sm">`) stacked flush (measured y=18,18,18
+      // where quasar.css puts 16,85,154). Emitted as logical properties, so the
+      // RTL sheet needs no second rule.
+      const px = `calc(var(--spacing) * ${GUTTER_STEPS[size] ?? 0})`
+      yield {
+        'margin-block-start': `calc(-1 * ${px})`,
+        'margin-inline-start': `calc(-1 * ${px})`
+      }
+      yield {
+        [symbols.selector]: (selector: string) => `${selector} > *`,
+        [col ? 'padding-block-start' : 'margin-block-start']: px,
+        [col ? 'padding-inline-start' : 'margin-inline-start']: px
+      }
     }
   ],
   [

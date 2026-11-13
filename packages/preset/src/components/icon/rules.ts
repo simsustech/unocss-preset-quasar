@@ -123,9 +123,12 @@ export const iconRules = [
         width: '1em',
         height: '1em',
         'font-size': 'var(--q-comp-icon)',
-        // Reference declares the line box through the wind4 spacing step
-        // (`calc(var(--spacing) * 1)` = 4px), not a unitless `1`.
-        'line-height': 'calc(var(--spacing) * 1)',
+        // Unitless 1, as quasar.css states it. The reference bundle emits
+        // `line-height: calc(var(--spacing) * 1)` — a wind4 `leading-1` that
+        // resolved to a 4px spacing step — under a 18-24px glyph, which is the
+        // 4px line box measured in every icon in the gallery. Divergence
+        // recorded in the parity baseline (test/fixtures/parity-baseline.json, icon).
+        'line-height': 1,
         'letter-spacing': 'var(--tracking-normal)',
         'vertical-align': 'middle',
         'flex-shrink': 0,

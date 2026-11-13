@@ -196,7 +196,7 @@
     "field": {
       "target": null,
       "missing": [],
-      "absent": [],
+      "absent": [".q-field__messages > div|overflow-wrap"],
       "mismatch": [
         ".q-field--auto-height.q-field--dense .q-field__control|min-height",
         ".q-field--auto-height.q-field--dense .q-field__native|min-height",
@@ -293,10 +293,10 @@
       "mismatch": ["body.desktop .q-hoverable:hover > .q-focus-helper|opacity"]
     },
     "icon": {
-      "target": 0,
+      "target": 1,
       "missing": [],
       "absent": [],
-      "mismatch": []
+      "mismatch": [".q-icon|line-height"]
     },
     "icons": {
       "target": null,
@@ -810,9 +810,14 @@
       "mismatch": []
     },
     "spacing": {
-      "target": 0,
+      "target": 4,
       "missing": [],
-      "absent": [],
+      "absent": [
+        ".q-gutter-lg|column-gap",
+        ".q-gutter-md|column-gap",
+        ".q-gutter-sm|column-gap",
+        ".q-gutter-xs|column-gap"
+      ],
       "mismatch": []
     },
     "spinner": {

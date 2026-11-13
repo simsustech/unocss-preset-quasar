@@ -8,7 +8,13 @@ export const checkboxRules = [
         display: 'inline-flex',
         'align-items': 'center',
         cursor: 'pointer',
-        'user-select': 'none'
+        'user-select': 'none',
+        // The hit area, not the drawing: the box is 24px, the tappable row is
+        // the accessibility floor. Vertical padding keeps the row at
+        // --q-control-height without inflating the glyph.
+        'padding-block':
+          'calc((var(--q-control-height) - var(--q-comp-md, 24px)) / 2)',
+        'min-height': 'var(--q-control-height)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -199,15 +205,28 @@ export const checkboxRules = [
         height: '0.5em'
       }
       yield {
+        [symbols.selector]: (selector) => `${selector} .q-checkbox__label`,
+        // Logical: the label sits after the box in LTR and before it in RTL, and
+        // `reverse` moves it, so the gap belongs on the inline start/end pair
+        // rather than on left/right.
+        'padding-inline-start': '0.5em'
+      }
+      yield {
+        [symbols.selector]: (selector) =>
+          `${selector}.reverse .q-checkbox__label`,
+        'padding-inline-start': '0',
+        'padding-inline-end': '0.5em'
+      }
+      yield {
         [symbols.selector]: (selector) =>
           `${selector}--dense .q-checkbox__label`,
-        'padding-left': '0.5em'
+        'padding-inline-start': '0.5em'
       }
       yield {
         [symbols.selector]: (selector) =>
           `${selector}--dense.reverse .q-checkbox__label`,
-        'padding-left': '0',
-        'padding-right': '0.5em'
+        'padding-inline-start': '0',
+        'padding-inline-end': '0.5em'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dense .q-checkbox__bg`,

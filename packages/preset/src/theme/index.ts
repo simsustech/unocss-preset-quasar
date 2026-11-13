@@ -670,9 +670,12 @@ export const rasterStyle: StyleEntry = {
       spaceMd: '8px',
       spaceLg: '12px',
       spaceXl: '16px',
-      // Raster's labelled field pushes the value down by 20px, measured against
-      // its own 28px control rather than md3's 48px one.
-      fieldLabeledPaddingTop: '20px',
+      // 24px, not 20px: the floated label is 15px with an 18.75px line box that
+      // starts at 18px, so a 20px push-down overlapped it by ~2px (measured on
+      // the docs' 32 labelled fields: quasar 24px, preset 20px). This metric is
+      // the label's clearance, not a spacing step, so it does not ride Raster's
+      // tighter control height.
+      fieldLabeledPaddingTop: '24px',
       compIcon: '18px',
       compSm: '20px',
       compMd: '24px',

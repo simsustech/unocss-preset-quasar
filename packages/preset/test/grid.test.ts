@@ -94,15 +94,31 @@ describe('gridRules', () => {
     expect(css!['--q-col-span']).toBe('12')
   })
 
-  it('q-gutter-md uses the wind4 spacing step for md custom property', () => {
+  it('q-gutter-md states the margin pair quasar.css states, on both axes', () => {
     const css = matchRule('q-gutter-md')
     expect(css).toBeDefined()
-    expect(css!['column-gap']).toBe('calc(var(--spacing) * 4)')
-    // quasar.css states the plain gutter class on BOTH axes
-    // (`.q-col-gutter-md` → margin/padding-left AND -top), so column-gap alone
-    // dropped the vertical half and wrapped rows touched — pet cards in a grid
-    // got a 16px channel sideways and 0px between rows (petboarding, 2026-10-06).
-    expect(css!['row-gap']).toBe('calc(var(--spacing) * 4)')
+    // Gap alone is not the mechanism: it does nothing on a `display: block`
+    // container, which is what Quasar's own docs markup uses. The negative
+    // container pair plus the child margin is the relationship the reference
+    // states, and it works on both layout modes.
+    expect(css!['margin-block-start']).toBe(
+      'calc(-1 * calc(var(--spacing) * 4))'
+    )
+    expect(css!['margin-inline-start']).toBe(
+      'calc(-1 * calc(var(--spacing) * 4))'
+    )
+  })
+
+  it('q-gutter-md gives every child the matching margin', async () => {
+    // The child margin is a selector-scoped companion, so it is emitted as its
+    // own rule; the direct matcher helper only reads the base chunk.
+    const gen = await createGenerator({
+      presets: [QuasarPreset({ styles: QuasarStyleEntries })]
+    })
+    const css = (await gen.generate('q-gutter-md', { preflights: false })).css
+    expect(css).toMatch(
+      /\.q-gutter-md\s*>\s*\*\s*\{[^}]*margin-block-start:\s*calc\(var\(--spacing\) \* 4\)/
+    )
   })
 
   it('q-gutter-x-sm uses the wind4 spacing step for sm for column-gap', () => {
@@ -117,10 +133,15 @@ describe('gridRules', () => {
     expect(css!['row-gap']).toBe('calc(var(--spacing) * 6)')
   })
 
-  it('q-gutter-none has zero gap', () => {
+  it('q-gutter-none has a zero margin pair', () => {
     const css = matchRule('q-gutter-none')
     expect(css).toBeDefined()
-    expect(css!['column-gap']).toBe('calc(var(--spacing) * 0)')
+    expect(css!['margin-block-start']).toBe(
+      'calc(-1 * calc(var(--spacing) * 0))'
+    )
+    expect(css!['margin-inline-start']).toBe(
+      'calc(-1 * calc(var(--spacing) * 0))'
+    )
   })
 
   it('wrap sets flex-wrap wrap', () => {
