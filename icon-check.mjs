@@ -1,7 +1,5 @@
 // Is the 4px line-height a Raster problem or a preset-wide one? Compare styles.
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import { chromium } from './probes/lib/playwright.mjs'
 import * as P from './packages/preset/dist/index.js'
 import * as S from './packages/preset/dist/styles/index.js'
 import { createGenerator } from 'unocss'

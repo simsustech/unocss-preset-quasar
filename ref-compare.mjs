@@ -1,14 +1,13 @@
 // Render the SAME markup twice: once with Quasar's own quasar.css, once with the
 // preset. Anything that differs is a defect to fix, not taste.
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import {
+  chromium,
+  presetCssPath,
+  QUASAR_CSS
+} from './probes/lib/playwright.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const QUASAR_CSS =
-  '/home/stefan/Projects/unocss-preset-quasar/.worktrees/raster-style/packages/preset/node_modules/quasar/dist/quasar.css'
-const PRESET_CSS =
-  '/home/stefan/Projects/unocss-preset-quasar/.worktrees/raster-style/docs-showcase/gallery-app/dist/assets/index-Ayh54Yk6.css'
+const PRESET_CSS = presetCssPath()
 
 const MARKUP = `
 <div class="q-pa-md">

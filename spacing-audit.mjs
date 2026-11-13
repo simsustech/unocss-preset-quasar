@@ -1,8 +1,6 @@
 // A spacing audit anyone can re-run: does any pair of sibling controls touch, and
 // is any control smaller than a comfortable target? Reports the numbers.
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import { chromium } from './probes/lib/playwright.mjs'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
@@ -22,12 +20,13 @@ const srv = createServer(async (q, r) => {
     r.end('')
   }
 })
-await new Promise((r) => srv.listen(8144, '127.0.0.1', r))
+await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+const PORT = srv.address().port
 const b = await chromium.launch({
   args: ['--no-zygote', '--in-process-gpu', '--disable-gpu', '--no-sandbox']
 })
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
-await p.goto('http://127.0.0.1:8144/', { waitUntil: 'load', timeout: 90000 })
+await p.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load', timeout: 90000 })
 await p.waitForTimeout(800)
 const out = await p.evaluate(() => {
   const controls = Array.from(

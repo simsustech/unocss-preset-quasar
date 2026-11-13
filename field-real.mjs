@@ -1,19 +1,18 @@
 // The honest field check: the REAL gallery DOM, rendered with quasar.css and with
 // the preset, measuring label/native overlap on every labelled field.
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import {
+  chromium,
+  readPresetCss,
+  QUASAR_CSS
+} from './probes/lib/playwright.mjs'
+import { DOM_DIR, ensureDom } from './probes/lib/dom.mjs'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const QUASAR = readFileSync(
-  'packages/preset/node_modules/quasar/dist/quasar.css',
-  'utf8'
-)
-const PRESET = readFileSync(
-  'docs-showcase/gallery-app/dist/assets/index-Ayh54Yk6.css',
-  'utf8'
-)
-const BODY = readFileSync('/tmp/dom/QField.html', 'utf8')
+const QUASAR = readFileSync(QUASAR_CSS, 'utf8')
+const PRESET = readPresetCss()
+await ensureDom()
+const BODY = readFileSync(join(DOM_DIR, 'QField.html'), 'utf8')
 
 const probe = () => {
   const fields = Array.from(document.querySelectorAll('.q-field--labeled'))

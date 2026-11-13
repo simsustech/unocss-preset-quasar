@@ -1,18 +1,16 @@
 // Re-render the SAME DOM with quasar.css and with the preset, then diff the
 // computed box metrics of every element. What differs is the defect list.
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import {
+  chromium,
+  readPresetCss,
+  QUASAR_CSS
+} from './probes/lib/playwright.mjs'
+import { DOM_DIR, ensureDom, LIST } from './probes/lib/dom.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const QUASAR_CSS = readFileSync(
-  'packages/preset/node_modules/quasar/dist/quasar.css',
-  'utf8'
-)
-const PRESET_CSS = readFileSync(
-  'docs-showcase/gallery-app/dist/assets/index-Ayh54Yk6.css',
-  'utf8'
-)
+const QUASAR = readFileSync(QUASAR_CSS, 'utf8')
+const PRESET_CSS = readPresetCss()
 
 const WRAP = (css, body) => `<!doctype html><html><head><meta charset="utf-8">
 <style>${css}</style>
@@ -66,17 +64,18 @@ const TAG = () => {
   return document.querySelectorAll('[data-probe]').length
 }
 
-const files = readFileSync('/tmp/dom-list.txt', 'utf8').trim().split('\n')
+await ensureDom()
+const files = readFileSync(LIST, 'utf8').trim().split('\n')
 const b = await chromium.launch({
   args: ['--no-zygote', '--in-process-gpu', '--disable-gpu', '--no-sandbox']
 })
 const report = {}
 
 for (const id of files) {
-  const body = readFileSync(`/tmp/dom/${id}.html`, 'utf8')
+  const body = readFileSync(join(DOM_DIR, `${id}.html`), 'utf8')
   const row = {}
   for (const [name, css] of [
-    ['quasar', QUASAR_CSS],
+    ['quasar', QUASAR],
     ['preset', PRESET_CSS]
   ]) {
     const page = await b.newPage({ viewport: { width: 1260, height: 900 } })
@@ -110,7 +109,10 @@ for (const id of files) {
   }
   report[id] = diffs
   console.log(id, 'diffs:', diffs.length)
-  writeFileSync(`/tmp/diff-${id}.json`, JSON.stringify(diffs, null, 1))
+  writeFileSync(
+    join(DOM_DIR, `diff-${id}.json`),
+    JSON.stringify(diffs, null, 1)
+  )
 }
 await b.close()
-writeFileSync('/tmp/diff-all.json', JSON.stringify(report, null, 1))
+writeFileSync(join(DOM_DIR, 'diff-all.json'), JSON.stringify(report, null, 1))

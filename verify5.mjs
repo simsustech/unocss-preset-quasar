@@ -1,6 +1,4 @@
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import { chromium } from './probes/lib/playwright.mjs'
 const b = await chromium.launch({
   args: ['--no-zygote', '--in-process-gpu', '--disable-gpu', '--no-sandbox']
 })

@@ -25,3 +25,6 @@ docs-showcase/gallery-app/dist/
 docs-showcase/gallery-app/src/examples/
 gallery-shots/
 gallery-report/
+
+# probes: the gallery markup the comparison probes re-render is derived, not authored
+probes/.cache/

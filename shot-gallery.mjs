@@ -1,17 +1,14 @@
 // Capture the gallery: one image per component section, plus full-width overviews
 // in both themes. The sticky header is hidden for the crops so it cannot overlap
 // a tall section.
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import { chromium, DIST, REPO } from './probes/lib/playwright.mjs'
+import { mkdirSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 
-const DIST =
-  '/home/stefan/Projects/unocss-preset-quasar/.worktrees/raster-style/docs-showcase/gallery-app/dist'
-const OUT =
-  '/home/stefan/Projects/unocss-preset-quasar/.worktrees/raster-style/gallery-shots'
+const OUT = join(REPO, 'gallery-shots')
+mkdirSync(OUT, { recursive: true })
 const T = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -32,7 +29,8 @@ const srv = createServer(async (q, r) => {
     r.end('')
   }
 })
-await new Promise((r) => srv.listen(8141, '127.0.0.1', r))
+await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+const PORT = srv.address().port
 
 const browser = await chromium.launch({
   args: ['--no-zygote', '--in-process-gpu', '--disable-gpu', '--no-sandbox']
@@ -50,7 +48,7 @@ for (const theme of ['light', 'dark']) {
   page.on('pageerror', (e) =>
     errors.push('pageerror: ' + e.message.slice(0, 120))
   )
-  await page.goto('http://127.0.0.1:8141/', {
+  await page.goto(`http://127.0.0.1:${PORT}/`, {
     waitUntil: 'load',
     timeout: 90000
   })

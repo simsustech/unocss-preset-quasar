@@ -1,12 +1,18 @@
 // Gate: the gallery renders, in both schemes, with no console error, and every
 // component in the slice is present. Exit 0 only when all of that holds.
+//
+// A kernel sandbox reaches the web through a TLS-intercepting proxy, so the
+// webfont host fails certificate verification here and nowhere else. Errors the
+// bundle itself can cause still fail the gate; a blocked third-party host is
+// printed, never silently dropped. `--insecure-tls` accepts the proxy's
+// certificate, which is what makes the Geist woff2 an observation.
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import { chromium } from './probes/lib/playwright.mjs'
+
+const INSECURE_TLS = process.argv.includes('--insecure-tls')
 
 const DIST = new URL('./docs-showcase/gallery-app/dist', import.meta.url)
   .pathname
@@ -31,7 +37,8 @@ const srv = createServer(async (q, r) => {
     r.end('')
   }
 })
-await new Promise((r) => srv.listen(8141, '127.0.0.1', r))
+await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+const PORT = srv.address().port
 
 let failed = 0
 const check = (label, ok, detail) => {
@@ -43,15 +50,37 @@ const browser = await chromium.launch({
   args: ['--no-zygote', '--in-process-gpu', '--disable-gpu', '--no-sandbox']
 })
 for (const theme of ['light', 'dark']) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-  const errors = []
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    ignoreHTTPSErrors: INSECURE_TLS
+  })
+  const page = await context.newPage()
+  // Errors the page itself can cause; third-party hosts are reported separately.
+  const mine = []
+  const theirs = new Map()
+  const webfonts = []
+  const local = (u) => !u || u.startsWith(`http://127.0.0.1:${PORT}`)
+  const host = (u) => u.split('/')[2] ?? u
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text().slice(0, 100))
+    if (m.type() !== 'error') return
+    const url = m.location().url
+    if (local(url)) mine.push(`${m.text().slice(0, 80)} @ ${url || 'inline'}`)
+    else theirs.set(host(url), m.text().slice(0, 80))
   })
   page.on('pageerror', (e) =>
-    errors.push('pageerror: ' + e.message.slice(0, 100))
+    mine.push('pageerror: ' + e.message.slice(0, 100))
   )
-  await page.goto(`http://127.0.0.1:8141/`, {
+  page.on('requestfailed', (r) => {
+    const u = r.url()
+    const why = r.failure()?.errorText ?? 'failed'
+    if (local(u)) mine.push(`${u} ${why}`)
+    else theirs.set(host(u), why)
+  })
+  page.on('response', (r) => {
+    if (r.status() === 200 && /\.woff2?(\?|$)/.test(r.url()))
+      webfonts.push(r.url())
+  })
+  await page.goto(`http://127.0.0.1:${PORT}/`, {
     waitUntil: 'load',
     timeout: 90000
   })
@@ -115,10 +144,22 @@ for (const theme of ['light', 'dark']) {
   )
   check(
     `${theme}: no console errors`,
-    errors.length === 0,
-    errors.slice(0, 2).join(' | ')
+    mine.length === 0,
+    mine.slice(0, 2).join(' | ')
   )
-  await page.close()
+  for (const [h, why] of theirs)
+    console.log(`# ${theme}: third-party host unreachable: ${h} (${why})`)
+  const fonts = webfonts.filter((u) => /geist/i.test(u) || /bunny/.test(u))
+  console.log(
+    `# ${theme}: webfonts fetched ${webfonts.length} (${fonts.length} from the Geist host)`
+  )
+  if (INSECURE_TLS)
+    check(
+      `${theme}: Geist woff2 is really fetched`,
+      fonts.length > 0,
+      `${fonts.length} files`
+    )
+  await context.close()
 }
 await browser.close()
 srv.close()

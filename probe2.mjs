@@ -1,17 +1,13 @@
 // Three hypotheses, measured against quasar.css for the same markup.
-const PLAY =
-  '/home/stefan/Projects/quasar-testing-harness/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.js'
-const { chromium } = (await import(PLAY)).default
+import {
+  chromium,
+  QUASAR_CSS,
+  readPresetCss
+} from './probes/lib/playwright.mjs'
 import { readFileSync } from 'node:fs'
 
-const QUASAR = readFileSync(
-  'packages/preset/node_modules/quasar/dist/quasar.css',
-  'utf8'
-)
-const PRESET = readFileSync(
-  'docs-showcase/gallery-app/dist/assets/index-Ayh54Yk6.css',
-  'utf8'
-)
+const QUASAR = readFileSync(QUASAR_CSS, 'utf8')
+const PRESET = readPresetCss()
 const MARKUP = `
 <div class="q-pa-md"><div class="q-gutter-sm" id="g">
   <div class="q-checkbox"><div class="q-checkbox__inner q-checkbox__inner--truthy"><svg class="q-checkbox__svg" viewBox="0 0 18 18"><path d="M2 6l5 5 9-9" stroke="currentColor" fill="none" stroke-width="2"/></svg></div><div class="q-checkbox__label">Teal</div></div>
