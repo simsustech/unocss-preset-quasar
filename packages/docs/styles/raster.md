@@ -13,18 +13,18 @@ setStyle('md3') // at runtime
 
 ## What defines it
 
-| Aspect       | Raster                                                                         | MD3 (for comparison)         |
-| ------------ | ------------------------------------------------------------------------------ | ---------------------------- |
-| Radii        | 2 / 3 / 4 / 6 / 8 / 12px — the whole ladder is tighter                         | 4 … 28px, pill buttons       |
-| Button       | `--q-radius-sm` (3px), no shadow, `text-transform: none`, 12.5px/500           | 28px pill, tonal fill        |
-| Button box   | `--q-control-height: 28px` — the 48 dp floor stays, as the hit area (ADR-0008) | 48px visual, pill            |
-| List row     | 30px one-line (26px dense), 10px gap between slots                             | 56px one-line                |
-| Tabs         | a 2px underline, square ends                                                   | a full-height pill indicator |
-| Elevation    | levels 0 and 1 draw **nothing**; 2–5 are soft, negative-spread shadows         | five tonal step vectors      |
-| Field        | 28px box, 1px border, 8px inline padding, 24px labeled clearance               | 56px filled/outlined         |
-| Type         | Geist 12–15px body, `Geist Mono` for the small label role                      | Roboto/Geist 14–16px body    |
-| State layers | hover 4 %, focus 8 %, press 10 %, drag 12 %                                    | hover 8 %, press 12 %        |
-| Motion       | 80 / 120 / 200 ms                                                              | 100 / 300 / 500 ms           |
+| Aspect       | Raster                                                                                                       | MD3 (for comparison)         |
+| ------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Radii        | 2 / 3 / 4 / 6 / 8 / 12px — the whole ladder is tighter                                                       | 4 … 28px, pill buttons       |
+| Button       | `--q-radius-sm` (3px), no shadow, `text-transform: none`, 12.5px/500                                         | 28px pill, tonal fill        |
+| Button box   | `--q-control-height: 28px` — the 48 dp floor stays, as the hit area (ADR-0008)                               | 48px visual, pill            |
+| List row     | 30px one-line (26px dense), 10px gap between slots                                                           | 56px one-line                |
+| Tabs         | a 2px underline, square ends                                                                                 | a full-height pill indicator |
+| Elevation    | levels 0 and 1 draw **nothing**; 2–5 are soft, negative-spread shadows                                       | five tonal step vectors      |
+| Field        | 28px box (48px, 44px dense, once a label is stacked), 1px border, 8px inline padding, 24px labeled clearance | 56px filled/outlined         |
+| Type         | Geist 12–15px body, `Geist Mono` for the small label role                                                    | Roboto/Geist 14–16px body    |
+| State layers | hover 4 %, focus 8 %, press 10 %, drag 12 %                                                                  | hover 8 %, press 12 %        |
+| Motion       | 80 / 120 / 200 ms                                                                                            | 100 / 300 / 500 ms           |
 
 ## Depth is a contour, not a blur
 
@@ -33,6 +33,8 @@ Raster's first two elevation levels resolve to `none`. A card, an item, a button
 ## The measure is the style
 
 The visual control is 28px and the one-line row is 30px, so a dense toolbar or a data table fits about half again as many rows on the same screen. The floor that makes Quasar touch-friendly is not removed: `--q-control-height` keeps the 48 dp **hit area**, and the visual box shrinks inside it — the same split ADR-0008 made for every style, read here at its tightest.
+
+28px is the box for a field with **no label**: one 15px/1.55 line (23.25px) and its border. A field that renders a label stacks two lines — the 18.75px label above the value — and no box that holds both can be 28px. Those fields take `--q-field-control-height-labeled`: **48px**, or **44px** dense, which keeps the label, the value and the floated label inside the control with no collision (measured: label 8–26.75, value 22.4–45.6, floated label 0.5–14.6). The rule reads `.q-field:has(.q-field__label)`, so a plain field whose label floats gets the taller box too — a label-less field keeps the 28px.
 
 ## Type: named, not shipped
 

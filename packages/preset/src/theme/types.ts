@@ -239,6 +239,15 @@ export interface ComponentTokens {
   btnIconFontSize: string
   btnIconLineHeight: string
   fieldMinHeight: string
+  /** `.q-field__control` box for a field that renders no label. */
+  fieldControlHeight: string
+  fieldControlHeightDense: string
+  /** Same box where a label is present: the label and the value stack. */
+  fieldControlHeightLabeled: string
+  fieldControlHeightLabeledDense: string
+  /** In-place label top; the floated label rises 40% of its line box from here. */
+  fieldLabelTop: string
+  fieldLabelTopDense: string
   fieldBorderWidth: string
   fieldPaddingX: string
   fieldPaddingY: string

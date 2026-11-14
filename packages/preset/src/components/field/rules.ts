@@ -81,7 +81,7 @@ export const fieldRules = [
         display: 'flex',
         'flex-direction': 'row',
         width: '100%',
-        height: '56px',
+        height: 'var(--q-field-control-height)',
         'max-width': '100%'
       }
       yield {
@@ -111,7 +111,7 @@ export const fieldRules = [
           'transform 0.36s var(--q-easing-standard), max-width 0.324s var(--q-easing-standard)',
         'backface-visibility': 'hidden',
         left: '0',
-        top: '18px'
+        top: 'var(--q-field-label-top)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__label--floating`,
@@ -606,7 +606,7 @@ export const fieldRules = [
         [symbols.selector]: (selector: string) =>
           `${selector}--dense .q-field__label`,
         'font-size': 'var(--q-body-medium-size)',
-        top: '10px'
+        top: 'var(--q-field-label-top-dense)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dense .q-field__bottom`,
@@ -621,7 +621,7 @@ export const fieldRules = [
       yield {
         [symbols.selector]: (selector) =>
           `${selector}--dense .q-field__control`,
-        height: '40px'
+        height: 'var(--q-field-control-height-dense)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dense .q-field__shadow`,
@@ -750,6 +750,22 @@ export const fieldRules = [
         [symbols.selector]: (selector) =>
           `${selector}--dense .q-field__input:-webkit-autofill + .q-field__label`,
         transform: 'translateY(-40%) scale(0.75)'
+      }
+      yield {
+        // A field that renders a label stacks the label above the value, so its
+        // box is taller than a label-less one. `:has()` is the only way to see a
+        // label from the root: `--labeled` misses a plain field whose label
+        // floats, and a plain field's floated label collides with the value in a
+        // one-line box. The `:not()` guards keep the boxes whose height is
+        // deliberately `auto` (growing textarea, auto-height select) on top.
+        [symbols.selector]: (selector) =>
+          `${selector}:not(.q-field--auto-height):not(.q-textarea):not(.q-field--dense):has(.q-field__label) .q-field__control`,
+        height: 'var(--q-field-control-height-labeled)'
+      }
+      yield {
+        [symbols.selector]: (selector) =>
+          `${selector}--dense:not(.q-field--auto-height):not(.q-textarea):has(.q-field__label) .q-field__control`,
+        height: 'var(--q-field-control-height-labeled-dense)'
       }
       yield {
         [symbols.selector]: (selector: string) =>
@@ -1160,7 +1176,10 @@ export const fieldRules = [
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__marginal`,
-        height: '56px',
+        // The icon slot is the control's own box, so a style that shrinks the
+        // control (Raster: 28px) does not keep a 56px slot whose glyph hangs
+        // outside the field. Centred by the control's `align-items`.
+        height: 'var(--q-field-control-height)',
         // The reference states this as a role; this black-54% literal was the
         // parity copy and won over `var(--q-on-surface-variant)`.
         'font-size': 'var(--q-comp-icon)'

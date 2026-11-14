@@ -195,6 +195,15 @@ export const md3Style: StyleEntry = {
       btnIconFontSize: '1.4em',
       btnIconLineHeight: '1.2',
       fieldMinHeight: '40px',
+      // The field box the rules used to state as literals. A label-less field
+      // keeps Quasar's 56/40; a field that renders a label stacks the label and
+      // the value inside the same box, so it keeps the same height here.
+      fieldControlHeight: '56px',
+      fieldControlHeightDense: '40px',
+      fieldControlHeightLabeled: '56px',
+      fieldControlHeightLabeledDense: '40px',
+      fieldLabelTop: '18px',
+      fieldLabelTopDense: '10px',
       fieldBorderWidth: '1px',
       fieldPaddingX: '12px',
       fieldPaddingY: '16px 12px 8px',
@@ -394,6 +403,12 @@ export const md2Style: StyleEntry = {
       btnIconFontSize: '1.4em',
       btnIconLineHeight: '1.2',
       fieldMinHeight: '40px',
+      fieldControlHeight: '56px',
+      fieldControlHeightDense: '40px',
+      fieldControlHeightLabeled: '56px',
+      fieldControlHeightLabeledDense: '40px',
+      fieldLabelTop: '18px',
+      fieldLabelTopDense: '10px',
       fieldBorderWidth: '1px',
       fieldPaddingX: '12px',
       fieldPaddingY: '16px 12px 8px',
@@ -580,6 +595,13 @@ export const unstyledStyle: StyleEntry = {
       btnIconFontSize: 'inherit',
       btnIconLineHeight: 'inherit',
       fieldMinHeight: 'auto',
+      // Quasar's own field geometry: structure only, so the box stays 56/40.
+      fieldControlHeight: '56px',
+      fieldControlHeightDense: '40px',
+      fieldControlHeightLabeled: '56px',
+      fieldControlHeightLabeledDense: '40px',
+      fieldLabelTop: '18px',
+      fieldLabelTopDense: '10px',
       fieldBorderWidth: '0',
       fieldPaddingX: '0',
       fieldPaddingY: '0',
@@ -735,6 +757,18 @@ export const rasterStyle: StyleEntry = {
       separatorColor: 'var(--q-outline-variant)',
       // fields
       fieldMinHeight: '28px',
+      // Raster's own field box: one line of Geist at 15px/1.55 is 23.25px tall,
+      // so 28px holds a label-less field and nothing taller. A field that
+      // renders a label stacks the label (18.75px line) above the value, and
+      // 48px / 44px dense is the smallest box that keeps both inside the
+      // control with the floated label clear of the value (measured: label
+      // 8-26.75, value 22.4-45.6, floated label 0.5-14.6).
+      fieldControlHeight: '28px',
+      fieldControlHeightDense: '28px',
+      fieldControlHeightLabeled: '48px',
+      fieldControlHeightLabeledDense: '44px',
+      fieldLabelTop: '8px',
+      fieldLabelTopDense: '7px',
       fieldBorderWidth: '1px',
       fieldPaddingX: '8px',
       fieldPaddingY: '6px 8px',
