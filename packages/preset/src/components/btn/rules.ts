@@ -15,6 +15,10 @@ export const btnRules = [
         'border-width': '0px',
         'vertical-align': 'middle',
         'font-size': 'var(--q-btn-font-size)',
+        // A `<button>` does not inherit type: the UA's own `font: Arial` wins unless something
+        // states the family, and `quasar.css`'s `button { font: inherit }` normalization is not
+        // emitted, so every button rendered in Arial while every field read Geist.
+        'font-family': 'var(--q-font-family)',
         'line-height': 'var(--q-btn-line-height)',
         'text-decoration': 'none',
         color: 'var(--q-btn-color)',
