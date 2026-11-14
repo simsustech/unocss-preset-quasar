@@ -768,6 +768,14 @@ export const fieldRules = [
         height: 'var(--q-field-control-height-labeled-dense)'
       }
       yield {
+        // A select is auto-height *and* labelled from the start, so the rule above
+        // skipped it: its value rendered outside a 28px box. The auto-height token
+        // carries each style's own box (md3/md2 keep the 48px they already had).
+        [symbols.selector]: (selector) =>
+          `${selector}--dense.q-field--auto-height:not(.q-textarea):has(.q-field__label) .q-field__control`,
+        'min-height': 'var(--q-field-control-height-labeled-auto)'
+      }
+      yield {
         [symbols.selector]: (selector: string) =>
           `${selector}--labeled .q-field__native, ${selector}--labeled .q-field__prefix, ${selector}--labeled .q-field__suffix`,
         'line-height': 'var(--q-body-large-line-height)',

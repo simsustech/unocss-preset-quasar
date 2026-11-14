@@ -28,7 +28,8 @@ export const chipRules = [
         'background-color':
           'color-mix(in oklab, var(--q-surface-container-low) var(--q-bg-opacity), transparent)',
         flex: '0 1 auto',
-        height: '32px',
+        // The track height is a style token (`chipMinHeight`): 20px Raster, 32px md3/md2.
+        height: 'var(--q-chip-min-height)',
         'max-width': '100%',
         position: 'relative'
       }
@@ -77,7 +78,10 @@ export const chipRules = [
         'padding-inline': '0.4em',
         'padding-block': '0',
         'border-radius': 'var(--shape-corner-medium)',
-        height: '1.5em'
+        // Dense chips shrink the track to 1.5em, which at a 10px label is 15px:
+        // the token is the floor, so a dense chip cannot fall below its style's box.
+        height: '1.5em',
+        'min-height': 'var(--q-chip-min-height)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--dense .q-avatar`,

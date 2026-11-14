@@ -245,6 +245,8 @@ export interface ComponentTokens {
   /** Same box where a label is present: the label and the value stack. */
   fieldControlHeightLabeled: string
   fieldControlHeightLabeledDense: string
+  /** Auto-height labelled control (a select): its value sits inside this box. */
+  fieldControlHeightLabeledAuto: string
   /** In-place label top; the floated label rises 40% of its line box from here. */
   fieldLabelTop: string
   fieldLabelTopDense: string
