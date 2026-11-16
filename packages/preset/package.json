@@ -23,6 +23,7 @@
   "files": [
     "dist",
     "src",
+    "fonts",
     "!dist/**/*.test.js"
   ],
   "type": "module",
@@ -65,6 +66,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch --preserveWatchOutput",
     "generate:icon-sets": "node scripts/generate-icon-sets.mjs",
+    "generate:raster-fonts": "node scripts/generate-raster-fonts.mjs",
     "lint": "oxlint src",
     "lint:fix": "oxlint src --fix",
     "test": "vitest test/",

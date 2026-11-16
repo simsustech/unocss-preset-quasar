@@ -18,6 +18,12 @@ export interface QuasarStyleEntry {
    * entry's rules ship as authored, because its scope is `body` already.
    */
   rules?: Rule[]
+  /**
+   * At-rules this style owns — `@font-face` today. Emitted as text (a rule body
+   * cannot carry an at-rule) and only when the entry is listed, so a style's
+   * faces travel with the style instead of being copied into each app.
+   */
+  css?: string
 }
 
 // The entries are composed in their own folders — `md3/`, `md2/`, `unstyled/` —

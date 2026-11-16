@@ -26,6 +26,7 @@ import {
   type QuasarThemeSpec
 } from './theme/composition.js'
 import type { QuasarStyleEntry } from './styles/index.js'
+import { rasterFontFacesCss } from './styles/raster/fonts.js'
 import { quasarComponentExtractor, quasarValueExtractor } from './extractor.js'
 import {
   quasarSafelist,
@@ -148,6 +149,20 @@ export interface QuasarPresetOptions {
    */
   style?: QuasarStyleEntry
   sourceColor?: string
+  /**
+   * How Raster carries its typeface. Geist and Geist Mono ship in `fonts/`
+   * (latin subset, variable weight, SIL OFL 1.1), so the style is not left to
+   * the app to font.
+   *
+   * - `'asset'` (default): `@font-face` with a `url()` under `rasterFontsBase`.
+   *   Copy the two woff2 from `unocss-preset-quasar/fonts/` there once.
+   * - `'inline'`: the same faces as data URIs — no copy step, +69 kB of sheet,
+   *   which is why it is opt-in.
+   * - `'none'`: no faces; the app supplies its own Geist.
+   */
+  rasterFonts?: 'asset' | 'inline' | 'none'
+  /** URL prefix for `rasterFonts: 'asset'`. Defaults to `/fonts`. */
+  rasterFontsBase?: string
   presetIcons?: IconsOptions
   presetWebFonts?: WebFontsOptions
   /**
@@ -247,6 +262,13 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
   // `extendTheme` below), and it is the same generator behind our preflight.
   const theme = generateTheme(sourceColor)
   const entries = resolveStyles(options)
+  // Raster's faces: emitted only when the style is listed, and never as payload
+  // unless the app asks for `'inline'`.
+  const rasterFonts = options?.rasterFonts ?? 'asset'
+  const rasterFontCss =
+    rasterFonts !== 'none' && entries.some((entry) => entry.name === 'raster')
+      ? rasterFontFacesCss(rasterFonts, options?.rasterFontsBase)
+      : ''
   // The iconSet option resolves once per preset: a library string derives
   // its set + classes + iconMapFn; a supplied map/function passes through.
   const resolvedIconSet = resolveIconSet(options?.iconSet)
@@ -314,6 +336,13 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
       ...corePreflights,
       ...componentPreflights,
       createTokenPreflight({ colors, defaultStyle, styles: entries }),
+      // A style's own at-rules: Raster ships its figures rule and, by default,
+      // a url() @font-face for the faces in `fonts/`. Emitted only for a listed
+      // entry, so an app without Raster carries none of it.
+      ...entries
+        .filter((entry) => entry.css)
+        .map((entry) => ({ getCSS: () => entry.css as string })),
+      ...(rasterFontCss ? [{ getCSS: () => rasterFontCss }] : []),
       // Themes, recipes and part overrides. Emitted after the token blocks so a theme's roles are
       // the values a part's `var()` reads, and with `body <selector>` specificity so a part wins
       // over a component rule without `!important`.

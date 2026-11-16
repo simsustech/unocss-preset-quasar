@@ -36,16 +36,40 @@ The visual control is 28px and the one-line row is 30px, so a dense toolbar or a
 
 28px is the box for a field with **no label**: one 15px/1.55 line (23.25px) and its border. A field that renders a label stacks two lines — the 18.75px label above the value — and no box that holds both can be 28px. Those fields take `--q-field-control-height-labeled`: **48px**, or **44px** dense, which keeps the label, the value and the floated label inside the control with no collision (measured: label 8–26.75, value 22.4–45.6, floated label 0.5–14.6). The rule reads `.q-field:has(.q-field__label)`, so a plain field whose label floats gets the taller box too — a label-less field keeps the 28px.
 
-## Type: named, not shipped
+## Type: shipped with the style
 
-The tokens name `Geist` (and `Geist Mono` for `labelSmall`); the font files are yours to load — a `<link>`, or `presetWebFonts` in the UnoCSS config. Until then the stack falls through to `system-ui`, which is a legitimate look but not the one the tokens describe.
+Raster names Geist and Geist Mono, and it ships both: the latin subset, variable weight 100–900, SIL
+OFL 1.1, in `fonts/` inside this package. Registering the style is therefore enough to get the typeface
+the tokens name — no `<link>`, no second font package, and no silent fall back to `system-ui`.
+
+`rasterFonts` chooses how the faces reach the browser:
 
 ```ts
-QuasarPreset({
-  styles: [Raster],
-  presetWebFonts: { provider: 'bunny', fonts: { geist: 'Geist' } }
-})
+QuasarPreset({ styles: [Raster] }) // 'asset' (default)
+QuasarPreset({ styles: [Raster], rasterFonts: 'inline' }) // no copy step, +69 kB of sheet
+QuasarPreset({ styles: [Raster], rasterFonts: 'none' }) // the app brings its own Geist
 ```
+
+- **`'asset'`** states a `@font-face` per voice pointing at `rasterFontsBase` (`/fonts` by default).
+  Copy the two files from `node_modules/unocss-preset-quasar/fonts/` into the app's public font
+  directory once. This is the default because the emitted sheet has a size ratchet, and 69 kB of
+  base64 counted against it.
+- **`'inline'`** embeds the same files as data URIs: nothing to copy, and the sheet carries the
+  bytes.
+- **`'none'`** emits no faces; use it when the app already loads Geist itself.
+
+The style also states the figures, because a back office reads numbers in columns:
+
+```css
+body.quasar-style-raster {
+  font-variant-numeric: tabular-nums;
+}
+```
+
+Geist's default digits are proportional — at 40px, `0` is 27px, `1` is 15px and `8` is 24px, so
+`1111` measures 54px against `0000`'s 108px. With `tabular-nums` every digit is 24px and both strings
+measure 96px. `slashed-zero` is deliberately _not_ set: the shipped subset has no `zero` feature, so the
+declaration would be a promise the font does not keep (a rendered comparison at 120px is identical).
 
 ## Colour is still generated
 
