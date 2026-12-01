@@ -292,6 +292,9 @@ export const drawerRules = [
  */
 export const drawerMediaCss: string =
   '@media (max-width: 599.98px){' +
+  // The wrapper carries the same inline inset as the rows it holds, so leaving it alone compounds
+  // the indent: level 2 measured 24px plus the wrapper's own 72px. The rows below carry the depth.
+  `.q-drawer .q-expansion-item__content{padding-left:0!important}` +
   `.q-drawer .q-item,.q-drawer .q-expansion-item__header{padding-left:var(--q-drawer-inset-first)!important}` +
   `.q-drawer .q-expansion-item__content .q-item,` +
   `.q-drawer .q-expansion-item__content .q-expansion-item__header{padding-left:var(--q-drawer-inset-second)!important}` +
