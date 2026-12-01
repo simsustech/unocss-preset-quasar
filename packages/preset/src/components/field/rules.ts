@@ -776,6 +776,44 @@ export const fieldRules = [
         'min-height': 'var(--q-field-control-height-labeled-auto)'
       }
       yield {
+        // A labelled field whose control *is* a checkbox cannot float a label over it: the
+        // label is absolutely positioned and the box is centred in the same box, so in a
+        // narrow column (two of a line editor's twenty-four, 88px) the label wrapped to two
+        // lines and the box was drawn through the second one — measured in a consuming app:
+        // label 110px of text in an 86px box, clipped to "Prices incl…", box top 21px above
+        // the label's bottom. Stack them instead: the label takes its own lines in flow, the
+        // control grows under it.
+        [symbols.selector]: (selector) =>
+          `${selector}:has(.q-field__label):has(.q-checkbox) .q-field__label`,
+        position: 'static',
+        transform: 'none',
+        'white-space': 'normal',
+        overflow: 'visible',
+        'line-height': 'var(--q-body-large-line-height)'
+      }
+      yield {
+        [symbols.selector]: (selector) =>
+          `${selector}:has(.q-field__label):has(.q-checkbox) .q-field__control`,
+        // A fixed height would clip the box under a two-line label: the content decides.
+        height: 'auto',
+        'min-height': 'var(--q-field-checkbox-control-min-height)'
+      }
+      yield {
+        [symbols.selector]: (selector) =>
+          `${selector}:has(.q-field__label):has(.q-checkbox) .q-field__control-container`,
+        'flex-direction': 'column',
+        'align-items': 'stretch'
+      }
+      yield {
+        // A checkbox in a dense field is usually pulled up with a negative margin (the
+        // shipped checkout line editor uses `-1em` inline). Padding on its row is what that
+        // margin eats — a margin override would need `!important` against the consumer's
+        // own inline style, and would break a field that is genuinely dense on purpose.
+        [symbols.selector]: (selector) =>
+          `${selector}:has(.q-field__label):has(.q-checkbox) .q-field__control-container > .row`,
+        'padding-top': 'var(--q-field-checkbox-control-padding-top)'
+      }
+      yield {
         [symbols.selector]: (selector: string) =>
           `${selector}--labeled .q-field__native, ${selector}--labeled .q-field__prefix, ${selector}--labeled .q-field__suffix`,
         'line-height': 'var(--q-body-large-line-height)',

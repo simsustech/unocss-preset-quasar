@@ -247,6 +247,16 @@ export interface ComponentTokens {
   fieldControlHeightLabeledDense: string
   /** Auto-height labelled control (a select): its value sits inside this box. */
   fieldControlHeightLabeledAuto: string
+  /**
+   * A labelled field whose control is a checkbox: the label stacks above the box, so the
+   * control grows past its style's fixed height. This is the floor, not the height.
+   */
+  fieldCheckboxControlMinHeight: string
+  /**
+   * Room for the box under its label. A control that renders a checkbox is often pulled up
+   * with a negative margin to fit a dense field; this padding is what that margin eats.
+   */
+  fieldCheckboxControlPaddingTop: string
   /** In-place label top; the floated label rises 40% of its line box from here. */
   fieldLabelTop: string
   fieldLabelTopDense: string
