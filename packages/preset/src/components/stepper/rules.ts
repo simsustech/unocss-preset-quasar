@@ -209,11 +209,15 @@ export const stepperRules = [
         color: 'color-mix(in oklab, #fff var(--q-text-opacity), transparent)'
       }
       yield {
-        [symbols.selector]: (selector) => `${selector}__line`,
-        width: '2px',
-        flex: '1',
-        'background-color': 'var(--q-outline-variant)',
-        'margin-top': 'var(--q-space-xs)'
+        // quasar: `q-stepper__line` is a MARKER, not an element. Quasar puts it on both
+        // the dot and the label (StepHeader.js:190,217) and styles the connectors through
+        // the dot's and label's pseudo-elements below — the only declaration quasar.css
+        // and the reference carry for this selector is the horizontal `contain` further
+        // down. A box here (width/flex/background/margin) was the bug: yielded after
+        // `__dot` it replaced the dot's `currentColor` with the outline tint, and it
+        // collapsed the horizontal label to 2px, so a sentence wrapped one character per
+        // line inside a tinted bar.
+        [symbols.selector]: (selector) => `${selector}__line`
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__content`,
