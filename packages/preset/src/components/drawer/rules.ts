@@ -277,3 +277,26 @@ export const drawerRules = [
     }
   ]
 ] as Rule[]
+
+/**
+ * `.q-drawer` at a phone width: Quasar writes the nesting inset **inline** on every row and every
+ * expansion container (`padding-left: 16 + level * 56px`), so a third level starts 184px into a
+ * 300px drawer and its label is left four pixels — measured in SlimFact at 390x844, where
+ * "Instellingen" rendered as a sliver and "Nummerreeksen" as "Nu…". No rule can win against an
+ * inline style without `!important`, so this family does exactly that, at one pitch per depth:
+ * the three levels an app nests, then flat. The pitches are tokens so a style can restate them.
+ *
+ * Emitted as text (a UnoCSS rule body cannot carry an at-rule) beside `layoutMediaCss` and
+ * `itemMediaCss`; the depth selectors are what make it level-aware, because CSS cannot read the
+ * inline value it is overriding.
+ */
+export const drawerMediaCss: string =
+  '@media (max-width: 599.98px){' +
+  `.q-drawer .q-item,.q-drawer .q-expansion-item__header{padding-left:var(--q-drawer-inset-first)!important}` +
+  `.q-drawer .q-expansion-item__content .q-item,` +
+  `.q-drawer .q-expansion-item__content .q-expansion-item__header{padding-left:var(--q-drawer-inset-second)!important}` +
+  `.q-drawer .q-expansion-item__content .q-expansion-item__content .q-item,` +
+  `.q-drawer .q-expansion-item__content .q-expansion-item__content .q-expansion-item__header{padding-left:var(--q-drawer-inset-third)!important}` +
+  // The 56px avatar reserve is Quasar's desktop measure; a row without an icon was paying it.
+  `.q-drawer .q-item__section--avatar:empty{min-width:0}` +
+  '}'

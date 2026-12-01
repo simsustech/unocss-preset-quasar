@@ -252,6 +252,11 @@ export interface ComponentTokens {
    * control grows past its style's fixed height. This is the floor, not the height.
    */
   fieldCheckboxControlMinHeight: string
+  /** Narrow-screen indent per nesting level inside `.q-drawer` (level 1..3). Quasar writes the
+   * inset inline as `16 + level*56px`, which leaves a third-level label 4px wide at 300px. */
+  drawerInsetFirst: string
+  drawerInsetSecond: string
+  drawerInsetThird: string
   /**
    * Room for the box under its label. A control that renders a checkbox is often pulled up
    * with a negative margin to fit a dense field; this padding is what that margin eats.

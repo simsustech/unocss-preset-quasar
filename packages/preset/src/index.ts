@@ -45,6 +45,7 @@ import {
   responsiveVisibilityCss
 } from './core/index.js'
 import { layoutMediaCss } from './components/layout/rules.js'
+import { drawerMediaCss } from './components/drawer/rules.js'
 import { tooltipMediaCss } from './components/tooltip/rules.js'
 import { itemMediaCss } from './components/item/rules.js'
 import { notificationMediaCss } from './components/notification/rules.js'
@@ -361,7 +362,7 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
       // here, once, as text.
       {
         getCSS: () =>
-          `${responsiveVisibilityCss}\n${platformMediaCss}\n${layoutMediaCss}\n${itemMediaCss}\n${tooltipMediaCss}\n${notificationMediaCss}\n${dialogMediaCss}\n${dialogPlatformCss}\n${quasarKeyframesCss}\n${animationHelperMediaCss}\n${mouseHelperCss}\n${animationHelperStaticCss}\n${animationHelperTokenCss}`
+          `${responsiveVisibilityCss}\n${platformMediaCss}\n${layoutMediaCss}\n${drawerMediaCss}\n${itemMediaCss}\n${tooltipMediaCss}\n${notificationMediaCss}\n${dialogMediaCss}\n${dialogPlatformCss}\n${quasarKeyframesCss}\n${animationHelperMediaCss}\n${mouseHelperCss}\n${animationHelperStaticCss}\n${animationHelperTokenCss}`
       },
       // App-extension tokens last: they reference `--q-*` and the style tokens
       // the blocks above state, and they are present only when declared.
