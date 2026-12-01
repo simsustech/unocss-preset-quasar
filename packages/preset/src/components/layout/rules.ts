@@ -74,7 +74,11 @@ export const layoutRules = [
       }
       yield {
         [symbols.selector]: (selector) =>
-          `${selector}__section--marginal[class*='bg-']`,
+          // A caller that names a *brand* fill gets the reference's white ink. A theme-tint fill
+          // (`bg-$light-surface-container-high`, which the component library puts on a dialog's
+          // header) is a light surface: white on it is 1.1:1. Measured in SlimFact's edit dialog:
+          // header #e7e8eb with #fff — the title was invisible.
+          `${selector}__section--marginal[class*='bg-']:not([class*='bg-$'])`,
         color: '#fff'
       }
       yield {
