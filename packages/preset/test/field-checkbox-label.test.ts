@@ -97,6 +97,18 @@ describe('a labelled field holding a checkbox stacks instead of floating', () =>
     ).not.toContain('margin')
   })
 
+  it('zeroes the box margins, as quasar.css does, without touching a consumer inline margin', async () => {
+    const css = await cssFor('q-field q-checkbox')
+    const box = block(css, `${FIELD} .q-checkbox`)
+
+    expect(
+      box,
+      'the rule must be stated for parity with quasar.css'
+    ).toBeTruthy()
+    expect(box, 'quasar.css sets these to 0').toContain('margin-top:0')
+    expect(box).toContain('margin-bottom:0')
+  })
+
   it('leaves an unlabelled or label-free checkbox field alone', async () => {
     const css = await cssFor('q-field q-checkbox')
     const unprefixed = blocks(css).filter(

@@ -814,6 +814,15 @@ export const fieldRules = [
         'padding-top': 'var(--q-field-checkbox-control-padding-top)'
       }
       yield {
+        [symbols.selector]: (selector) =>
+          `${selector}:has(.q-field__label):has(.q-checkbox) .q-checkbox`,
+        // quasar.css zeroes the box's vertical margins in the same rule as this one's siblings;
+        // a consumer that pulls it up with its own inline margin keeps that, and the row's
+        // padding above is what absorbs it.
+        'margin-top': '0',
+        'margin-bottom': '0'
+      }
+      yield {
         [symbols.selector]: (selector: string) =>
           `${selector}--labeled .q-field__native, ${selector}--labeled .q-field__prefix, ${selector}--labeled .q-field__suffix`,
         'line-height': 'var(--q-body-large-line-height)',
