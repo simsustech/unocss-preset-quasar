@@ -816,11 +816,12 @@ export const fieldRules = [
       yield {
         [symbols.selector]: (selector) =>
           `${selector}:has(.q-field__label):has(.q-checkbox) .q-checkbox`,
-        // quasar.css zeroes the box's vertical margins in the same rule as this one's siblings;
-        // a consumer that pulls it up with its own inline margin keeps that, and the row's
-        // padding above is what absorbs it.
-        'margin-top': '0',
-        'margin-bottom': '0'
+        // The shipped line editor pulls the box up with `margin: -1em` set *inline*, and an
+        // inline declaration beats any rule that is not important. Measured: with the rule
+        // below plain, the box kept -14px and was drawn 14px past the field's bottom edge;
+        // `!important` is the only way to win that back without touching the consumer.
+        'margin-top': '0!important',
+        'margin-bottom': '0!important'
       }
       yield {
         [symbols.selector]: (selector: string) =>

@@ -105,8 +105,13 @@ describe('a labelled field holding a checkbox stacks instead of floating', () =>
       box,
       'the rule must be stated for parity with quasar.css'
     ).toBeTruthy()
-    expect(box, 'quasar.css sets these to 0').toContain('margin-top:0')
-    expect(box).toContain('margin-bottom:0')
+    // `!important`, because the consumer's line editor sets `margin: -1em` inline and an
+    // inline declaration beats a plain rule: measured, the box kept -14px and overflowed
+    // its field by 14px with the rule stated without it.
+    expect(box, 'quasar.css sets these to 0').toContain(
+      'margin-top:0!important'
+    )
+    expect(box).toContain('margin-bottom:0!important')
   })
 
   it('leaves an unlabelled or label-free checkbox field alone', async () => {
