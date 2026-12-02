@@ -1,5 +1,131 @@
 # unocss-preset-quasar
 
+## 0.9.0
+
+### Minor Changes
+
+- 1e901f5: Add a fourth style entry, `Raster`: dense contours, Geist type, and depth only where something floats.
+
+  Raster is a token entry, not a second rule tree — the same component rules read it, so listing it costs a token block and nothing else. What it changes is the measure and the contour. The visual control box drops from MD3's 48px to **28px** while `--q-control-height` keeps the 48 dp hit area, so a dense toolbar still has a touch target that meets the floor (ADR-0008) and a pointer user gets twice as many controls on the screen. A one-line list row is **30px** (26px dense) against MD3's 56px. The radius ladder is 2 / 3 / 4 / 6 / 8 / 12px, buttons lose their shadow and their uppercase label, tabs become a 2px underline instead of a pill, and motion tightens to 80 / 120 / 200 ms.
+
+  Elevation is where Raster makes a rule rather than picking a number: **levels 0 and 1 draw nothing**. A card, an item, a button and a field are separated from the surface by a 1px `--q-outline-variant` hairline; only an overlay lifts, with a single soft shadow (`0 4px 10px -6px rgba(0,0,0,.22)`). Nothing inside a list carries a shadow, because nothing inside a list is an overlay.
+
+  The type tokens name `Geist`, with `Geist Mono` for the small label role; the font files are the app's to load. Colour is unchanged: `sourceColor` drives the same tonal palette for every style, and Raster only reads it differently. The one consequence is stated in the docs rather than papered over — two status hues derived from `primaryContainer` and `tertiaryContainer` can land on the same cyan, so a Raster app that needs a distinct status ramp owns it in its own layer.
+
+  ```ts
+  import { Raster } from 'unocss-preset-quasar/styles'
+
+  QuasarPreset({ styles: [Raster] }) // baseline
+  QuasarPreset({ styles: [Raster, MaterialDesign3] }) // with a runtime escape hatch
+  setStyle('md3')
+  ```
+
+  Proven against Quasar's own documentation examples: 41 component sections and 230 examples in `docs-showcase/gallery-app` render with `--q-btn-radius: 3px` and `Geist` as the drawn font, with no console error the bundle can cause, in both schemes. The preset defects that comparison exposed — `.q-icon` line-height, the `q-gutter-*` negative-margin mechanism in logical properties, `fieldLabeledPaddingTop`, `.q-checkbox.reverse`, the checkbox glyph box, colour-utility `!important`, 258 numbered palette classes and 18 bare Quasar family hexes — are fixed in this branch, not carried as known issues.
+
+### Patch Changes
+
+- 9c5525e: Make a nested drawer usable at a phone width.
+
+  Quasar writes the nesting inset **inline** on every row and expansion container
+  (`padding-left: 16 + level * 56px`), so nothing in a stylesheet can win without `!important`. Measured
+  in SlimFact at 390x844, drawer 300px: level 1 starts at 72px, level 2 at 128px, level 3 at 184px, and
+  with a 40px avatar plus a 40px caret the third level left its label **four pixels**. The operator's
+  screenshot shows the last row's label as a sliver and "Nummerreeksen" as "Nu…".
+
+  A phone-width family now overrides the inline inset at one pitch per depth — `--q-drawer-inset-first`
+  (8px), `-second` (24px), `-third` (40px), all stated per style — and drops the 56px avatar reserve on a
+  row that has no avatar. The depth selectors are what make it level-aware: CSS cannot read the inline
+  value it is overriding, so the rules restate it per nesting level rather than computing it. Deeper than
+  three levels stays at the third pitch instead of disappearing.
+
+  Desktop is untouched: the family lives inside `@media (max-width: 599.98px)`. Verified by reading the
+  emitted sheet: the override appears only in the phone block, each depth with `!important`, and a
+  `var()`-with-fallback form would not have worked here because the inline style outranks any declaration
+  without it.
+
+- bfebdb2: Stack a labelled field that holds a checkbox, instead of floating its label over the box.
+
+  Quasar positions a field's label absolutely inside the control and centres the control's content, so a
+  checkbox inside a labelled field sat on top of the label. It is invisible in a wide field and obvious in
+  a narrow one: the shipped checkout line editor (`@modular-api/quasar-components`) puts "Prices incl. VAT"
+  in a field two of twenty-four columns wide, and it usually pulls the box up with an inline `-1em`
+  margin. Measured in SlimFact at 1440x900: label 110px of text in an 86px box, ellipsised to
+  "Prices incl…", and the checkbox drawn 21px through the label's second line
+  (`Screenshot_20261130_210101.png`).
+
+  Five declarations, in the `field` rules beside the existing `:has(.q-field__label)` height rules: the
+  label goes into flow and may wrap, the control grows under it (`height: auto` with
+  `--q-field-checkbox-control-min-height`), the control container stacks, and the checkbox's row reserves
+  `--q-field-checkbox-control-padding-top` — the space the consumer's own negative margin eats. A margin
+  override was rejected: it would need `!important` against the consumer's inline style, and it would break
+  a field that is genuinely dense on purpose. Both tokens are stated per style (`auto` / `1em` everywhere;
+  a style that wants a floor can set it). The fifth is `.q-checkbox { margin-top: 0; margin-bottom: 0 }`, which
+  quasar.css already states for this box and which the preset did not reproduce — found by diffing a
+  consumer's app-level bridge against the preset's rules, declaration by declaration.
+
+  A field without a label is untouched, and so is a label without a checkbox.
+
+  Verified in the consumer against the local package with no app-level CSS: label unclipped on its own
+  lines, checkbox top == label bottom (gap 0), field 56 -> 75-106px depending on how many lines the label
+  takes. Gates: `pnpm run build` exit 0, 499/499 tests (90 files) including the new
+  `field-checkbox-label.test.ts` (9 cases, and the label case fails when the rule is reverted),
+  `oxlint` and `oxfmt --check` clean. 509/509 after the margin case was added.
+
+- 65eb9d3: Keep a layout section's ink readable when the fill is a theme tint.
+
+  `.q-layout__section--marginal` defaults to a surface container, so its ink is the scheme's
+  on-surface. A caller that names a _brand_ fill (`bg-purple`, `bg-primary`) needs the reference's
+  white instead — measured on the gallery: dark ink on `bg-purple` was 2.72:1 while quasar.css was
+  6.3:1. That rule fired for **any** class containing `bg-`, including the theme tier.
+
+  The component library paints a dialog's header with a light tint, `bg-$light-surface-container-high`.
+  Measured in SlimFact's "Wijzigen Bedrijf" dialog: header `#e7e8eb` carrying `#fff`, so the title read
+  as a faint smear on a pale bar. The white rule now skips the `bg-$` family, which is the only one that
+  names a surface rather than a colour; those keep the scheme ink. Every other named fill behaves as
+  before, and a caller's own `text-*` utility still wins because the colour utilities carry `!important`.
+
+- b2dbf9b: Make Raster's field box render at the measure the docs promise: **28px**, not the 56px / 40px it inherited from MD3.
+
+  The field control's height and the label's top position were literals in the component rules (`height: 56px`, `height: 40px` dense, `top: 18px`, `top: 10px`), so Raster's `--q-field-min-height: 28px` was emitted and read by nothing. They are now the per-style metrics `--q-field-control-height`, `--q-field-control-height-dense`, `--q-field-control-height-labeled`, `--q-field-control-height-labeled-dense`, `--q-field-label-top` and `--q-field-label-top-dense`, and the rules read the tokens. Every value for `MaterialDesign3`, `MaterialDesign2` and `Unstyled` is the literal it replaces, so those three styles render exactly what they rendered before — verified by measuring 64 field designs per style before and after: heights, label box, label ink, value box and value ink are all identical.
+
+  `--q-field-control-height` also replaces the `.q-field__marginal { height: 56px }` literal, so the icon
+  slot is the control's own box: in Raster the glyph sits inside a 28px field instead of hanging 11px
+  above it, and in the other three styles the token resolves to 56px, which is what they rendered.
+
+  **Affected: Raster only.** A label-less field's control is 28px in every design (standard, outlined, filled, standout), dense or not, floated or not. A field that renders a label stacks the 18.75px label above the value line, which no 28px box can hold, so it takes `--q-field-control-height-labeled`: 48px, 44px dense — the smallest box that keeps the label, the value and the floated label inside the control. The rule uses `:has(.q-field__label)` rather than `.q-field--labeled`, so a plain field whose label floats gets the taller box as well, and a growing textarea or auto-height select keeps `height: auto`.
+
+- ec05ec8: Stop styling `q-stepper__line` as an element: it is a marker class.
+
+  Quasar puts `q-stepper__line` on **two** things in the same tab — the dot and the label
+  (`QStepper/src/components/stepper/StepHeader.js:190,217`):
+
+  ```html
+  <div class="q-stepper__dot row flex-center q-stepper__line relative-position">
+    <div class="q-stepper__label q-stepper__line relative-position">…</div>
+  </div>
+  ```
+
+  The preset gave that class a box of its own (`width: 2px`, `flex: 1`,
+  `background-color: var(--q-outline-variant)`, `margin-top: var(--q-space-xs)`). Two
+  consequences, both visible on oidc-interactions' password-change stepper at 603×243:
+
+  - **the label collapsed to 2px.** `flex: 1` is `1 1 0%`, so `flex-basis: 0%` beat the
+    label's content width: "Vraag een eenmalig wachtwoord aan." wrapped one character per
+    line inside a 2px-wide tinted bar. Measured on the harness: label **2px → 238.4px**
+    with the rule removed, one line either way.
+  - **the dot lost its colour.** The `__line` rule is yielded after `__dot` at equal
+    specificity, so its `background-color` replaced the dot's `currentColor`: the dots
+    rendered `#cac4cf` (outline variant) instead of `#49454e` (on-surface), on both the
+    active and the inactive step.
+
+  Neither quasar.css nor the reference bundle declares anything for the bare selector —
+  only `.q-stepper--horizontal .q-stepper__line { contain: layout }`, which the preset
+  already emits, and the `:before`/`:after` connectors, which hang off the dot and the
+  label and are untouched by this change. The rule now names the class and styles nothing,
+  the same shape as `q-breadcrumbs--last` and `q-item-type` before them, and
+  `test/stepper-marker-class.test.ts` holds that: no bare declarations, the horizontal
+  `contain` kept, and the dot still on `currentColor`.
+
 ## 0.8.0
 
 ### Minor Changes
