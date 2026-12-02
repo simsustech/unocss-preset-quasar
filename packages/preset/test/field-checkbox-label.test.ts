@@ -123,15 +123,22 @@ describe('a labelled field holding a checkbox stacks instead of floating', () =>
   })
 
   it.each(['md3', 'md2', 'raster', 'unstyled'] as const)(
-    'carries both tokens in the %s style',
+    'carries both tokens in the %s style, as values CSS accepts',
     async (name) => {
       const style = QuasarStyleEntries.find((entry) => entry.name === name)
       const component = (
         style?.tokens as { component?: Record<string, unknown> }
       )?.component
 
-      expect(component?.fieldCheckboxControlMinHeight, name).toBeDefined()
-      expect(component?.fieldCheckboxControlPaddingTop, name).toBeDefined()
+      // A token is interpolated into a declaration, so an invalid value is silently
+      // discarded: `min-height: auto` measured as 0 and the checkbox overflowed its
+      // field by 14px in a consumer.
+      expect(component?.fieldCheckboxControlMinHeight, name).toMatch(
+        /^\d+(px|rem|em)$/
+      )
+      expect(component?.fieldCheckboxControlPaddingTop, name).toMatch(
+        /^\d+(px|rem|em)$/
+      )
     }
   )
 })
