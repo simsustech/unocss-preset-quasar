@@ -302,7 +302,18 @@ export const quasarSafelist: string[] = [
  */
 export const pluginSafelistMap: Record<string, string[]> = {
   BottomSheet: ['q-bottom-sheet'],
-  Dialog: ['q-dialog'],
+  Dialog: [
+    'q-dialog',
+    // The plugin's `options` mode builds a QOptionGroup in Quasar's own JS
+    // (`DialogPluginComponent` -> `getOptions`), whose `type` is `radio`,
+    // `checkbox` or `toggle`. A dialog is a call, not a tag, so the group and the
+    // control it holds are named in no source the extractor reads, and each base
+    // here yields its whole family from the component's own rule.
+    'q-option-group',
+    'q-radio',
+    'q-checkbox',
+    'q-toggle'
+  ],
   Loading: ['q-loading'],
   Notify: ['q-notification', 'q-notifications']
 }

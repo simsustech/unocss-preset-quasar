@@ -12,6 +12,8 @@ plugins: ['Dialog']
 
 Safelists `q-dialog`. The dialog rule yields the rest itself — `__backdrop`, `__inner` and its maximized/bottom variants, nested `.q-card` adjustments. Covers `$q.dialog()` and `$q.bottomSheet()`-style card dialogs.
 
+The plugin's `options` mode also renders a QOptionGroup inside Quasar's own JS (`DialogPluginComponent` → `getOptions`), whose `type` is one of `radio`, `checkbox` or `toggle`. A dialog is a call, not a tag, so no scanned source names the group or the control it holds: `q-option-group`, `q-radio`, `q-checkbox` and `q-toggle` are safelisted with the plugin, and each base yields its whole family from the component's own rule.
+
 ### `Notify`
 
 ```ts

@@ -174,6 +174,38 @@ describe('emission integrity', () => {
     expect(preset.safelist).toContain('bg-grey')
   })
 
+  it('carries the controls the Dialog plugin renders in its options mode', async () => {
+    // `$q.dialog({ options })` builds a QOptionGroup inside Quasar's own JS
+    // (DialogPluginComponent `getOptions`), and the group's `type` is radio,
+    // checkbox or toggle — the four bases below are in no file UnoCSS scans, so
+    // the extractor never derives their families. Measured in petboarding
+    // 2026-12-08: the admin role dialog listed the roles as unlabelled block text
+    // (no `.q-radio__inner` rule; `.invisible` hid the native input, so the rows
+    // were clickable but showed no ring).
+    const gen = await createGenerator({
+      presets: [
+        QuasarPreset({ styles: QuasarStyleEntries, plugins: ['Dialog'] })
+      ]
+    })
+    const { css } = await gen.generate('', { preflights: false })
+    const bySelector = new Map(
+      sheetRules(css).map((rule) => [rule.selector, rule.body])
+    )
+    // The group's own layout, and one member of each control family: a member
+    // proves the base rule fired, since each component's rule yields its members
+    // from the base candidate alone.
+    const missing = [
+      '.q-option-group--inline',
+      '.q-radio__inner',
+      '.q-checkbox__inner',
+      '.q-toggle__inner'
+    ].filter((selector) => !bySelector.has(selector))
+    expect(
+      missing,
+      `option-group selectors the Dialog plugin needs but nothing emits: ${missing.join(', ')}`
+    ).toEqual([])
+  })
+
   it('safelists the resolved classes when iconSet names a quasar library', () => {
     // The fix (step 3): a library string resolves to the provider's icon set,
     // whose classes are app configuration and must reach the safelist — a

@@ -15,7 +15,7 @@ Only five plugins affect CSS. Each contributes the **root classes its rules key 
 
 | Plugin        | Safelisted roots                                                           | Why it cannot be scanned         |
 | ------------- | -------------------------------------------------------------------------- | -------------------------------- |
-| `Dialog`      | `q-dialog`                                                                 | Created by `$q.dialog()`         |
+| `Dialog`      | `q-dialog`, `q-option-group`, `q-radio`, `q-checkbox`, `q-toggle`          | Created by `$q.dialog()`         |
 | `Notify`      | `q-notification`, `q-notifications`                                        | Created by `$q.notify()`         |
 | `Loading`     | `q-loading`                                                                | Created by `$q.loading()`        |
 | `LoadingBar`  | `q-loading-bar` + `--top/--bottom/--left/--right`                          | Mounted by the LoadingBar plugin |

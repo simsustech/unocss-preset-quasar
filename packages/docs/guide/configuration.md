@@ -54,13 +54,13 @@ To change it after build, use [`applySourceColor()`](/api/runtime).
 
 Quasar plugin names whose runtime-generated UI must be safelisted. Keep this list in sync with `framework.plugins` — only the UI-generating five affect CSS:
 
-| Plugin        | Safelisted roots                          |
-| ------------- | ----------------------------------------- |
-| `Dialog`      | `q-dialog`                                |
-| `Loading`     | `q-loading`                               |
-| `LoadingBar`  | `q-loading-bar` + four position variants  |
-| `Notify`      | `q-notification`, `q-notifications`       |
-| `BottomSheet` | `q-bottom-sheet` + list/grid/avatar parts |
+| Plugin        | Safelisted roots                                                   |
+| ------------- | ------------------------------------------------------------------ |
+| `Dialog`      | `q-dialog` + `q-option-group`, `q-radio`, `q-checkbox`, `q-toggle` |
+| `Loading`     | `q-loading`                                                        |
+| `LoadingBar`  | `q-loading-bar` + four position variants                           |
+| `Notify`      | `q-notification`, `q-notifications`                                |
+| `BottomSheet` | `q-bottom-sheet` + list/grid/avatar parts                          |
 
 All other Quasar plugins (`Dark`, `Platform`, `Screen`, …) generate no DOM and cost nothing whether listed or not. Details: [Plugins](/plugins/overview).
 
