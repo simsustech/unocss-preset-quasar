@@ -72,6 +72,15 @@ export function createTokenPreflight(params: {
         renderNamespaceBlock(':root'),
         renderQuasarDefaultsBlock(':root')
       )
+      // 1b′. `@property` registrations for the three custom properties whose
+      // type is knowable. Unregistered, a custom property is an untyped token
+      // stream: `--q-bg-opacity` unset on one element leaves
+      // `color-mix(… var(--q-bg-opacity) …)` invalid at computed-value time
+      // rather than falling back to `100%`, and `--q-col-span` typed as nothing
+      // delays the failure to the `calc()` that divides by 12. Registration
+      // states type, inheritance and initial value once; a browser without it
+      // keeps today's behaviour, so this is additive.
+      parts.push(renderPropertyRegistrations())
       // 1c. The flex addon's two-class companion. The preset's own `^flex$`
       // rule states it as well, but the engine claims the `flex` matcher first
       // and that rule never runs — see renderFlexInlineBlock.
@@ -277,6 +286,37 @@ const SCREEN_BREAKPOINTS: [property: string, value: string][] = [
   ['--q-size-lg', '1440px'],
   ['--q-size-xl', '1920px']
 ]
+
+/**
+ * `@property` registrations for the custom properties whose type is knowable.
+ *
+ * `--q-bg-opacity` / `--q-text-opacity` feed `color-mix(in oklab, … var(--q-…),
+ * transparent)`, which needs a `<percentage>`; unregistered, a missing value
+ * (or one written as a number, as an engine's own opacity token is) makes the
+ * whole declaration invalid at computed-value time. `--q-col-span` is only ever
+ * read through `calc(var(--q-col-span) / 12 * 100%)`, so `<integer>` is the
+ * correct syntax and `12` the full width.
+ *
+ * `inherits: false` because each of the three is declared by the element that
+ * uses it (`col-6` sets its own span, a `bg-*` utility its own opacity) and a
+ * child inheriting a parent's span would be a bug, not a feature.
+ */
+const PROPERTY_REGISTRATIONS: [
+  property: string,
+  syntax: string,
+  initial: string
+][] = [
+  ['--q-bg-opacity', '<percentage>', '100%'],
+  ['--q-text-opacity', '<percentage>', '100%'],
+  ['--q-col-span', '<integer>', '12']
+]
+
+function renderPropertyRegistrations(): string {
+  return PROPERTY_REGISTRATIONS.map(
+    ([property, syntax, initial]) =>
+      `@property ${property} {\n  syntax: "${syntax}";\n  inherits: false;\n  initial-value: ${initial};\n}`
+  ).join('\n\n')
+}
 
 /** The five breakpoints, stated once at `:root` (same mechanism as the shape roles). */
 function renderScreenBreakpoints(selector: string): string {

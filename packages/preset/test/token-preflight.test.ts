@@ -34,6 +34,29 @@ describe('createTokenPreflight', () => {
   })
 })
 
+describe('registered custom properties', () => {
+  const css = createTokenPreflight(params).getCSS({} as any)
+
+  // Unregistered, `var(--q-bg-opacity)` is an untyped token stream: a value
+  // written as a number (an engine's own opacity token) or a missing one makes
+  // the whole `color-mix()` invalid at computed-value time. Registration pins
+  // the type and gives the fallback a valid initial value.
+  it('registers the opacity pair as percentages that do not inherit', () => {
+    for (const prop of ['--q-bg-opacity', '--q-text-opacity']) {
+      expect(css).toContain(
+        `@property ${prop} {\n  syntax: "<percentage>";\n  inherits: false;\n  initial-value: 100%;\n}`
+      )
+    }
+  })
+
+  // `--q-col-span` is only ever read through `calc(var(--q-col-span) / 12 * 100%)`.
+  it('registers --q-col-span as an integer with the full-width initial', () => {
+    expect(css).toContain(
+      '@property --q-col-span {\n  syntax: "<integer>";\n  inherits: false;\n  initial-value: 12;\n}'
+    )
+  })
+})
+
 describe('builtinStyles', () => {
   it('lists every built-in style, so all body classes get overrides', async () => {
     // The list grew a fourth entry (raster) — the assertion names all four

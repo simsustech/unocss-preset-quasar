@@ -821,6 +821,8 @@
         ".q-gutter-lg|column-gap",
         ".q-gutter-md|column-gap",
         ".q-gutter-sm|column-gap",
+        ".q-gutter-x-sm|column-gap",
+        ".q-gutter-x-xs|column-gap",
         ".q-gutter-xs|column-gap"
       ],
       "mismatch": []
@@ -925,7 +927,7 @@
       "target": 1,
       "missing": [],
       "absent": [],
-      "mismatch": [".q-tree--dark .q-tree__node-header-content|color"]
+      "mismatch": []
     },
     "uploader": {
       "target": 0,

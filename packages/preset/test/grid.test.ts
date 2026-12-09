@@ -101,12 +101,8 @@ describe('gridRules', () => {
     // container, which is what Quasar's own docs markup uses. The negative
     // container pair plus the child margin is the relationship the reference
     // states, and it works on both layout modes.
-    expect(css!['margin-block-start']).toBe(
-      'calc(-1 * calc(var(--spacing) * 4))'
-    )
-    expect(css!['margin-inline-start']).toBe(
-      'calc(-1 * calc(var(--spacing) * 4))'
-    )
+    expect(css!['margin-block-start']).toBe('calc(var(--spacing) * -4)')
+    expect(css!['margin-inline-start']).toBe('calc(var(--spacing) * -4)')
   })
 
   it('q-gutter-md gives every child the matching margin', async () => {
@@ -121,27 +117,64 @@ describe('gridRules', () => {
     )
   })
 
-  it('q-gutter-x-sm uses the wind4 spacing step for sm for column-gap', () => {
+  it('q-gutter-x-sm states the margin pair on the inline axis', () => {
+    // Not `column-gap`: quasar.css states `margin-left: -8px` on the container
+    // and `margin-left: 8px` on the children, and `gap` does nothing on a
+    // `display: block` container.
     const css = matchRule('q-gutter-x-sm')
     expect(css).toBeDefined()
-    expect(css!['column-gap']).toBe('calc(var(--spacing) * 2)')
+    expect(css!['margin-inline-start']).toBe('calc(var(--spacing) * -2)')
+    expect(css!['column-gap']).toBeUndefined()
   })
 
-  it('q-gutter-y-lg uses the wind4 spacing step for lg for row-gap', () => {
+  it('q-gutter-x-sm gives every child the positive margin', async () => {
+    const gen = await createGenerator({
+      presets: [QuasarPreset({ styles: QuasarStyleEntries })]
+    })
+    const css = (await gen.generate('q-gutter-x-sm', { preflights: false })).css
+    expect(css).toMatch(
+      /\.q-gutter-x-sm\s*>\s*\*\s*\{[^}]*margin-inline-start:\s*calc\(var\(--spacing\) \* 2\)/
+    )
+  })
+
+  it('q-gutter-y-lg states the margin pair on the block axis', () => {
     const css = matchRule('q-gutter-y-lg')
     expect(css).toBeDefined()
-    expect(css!['row-gap']).toBe('calc(var(--spacing) * 6)')
+    expect(css!['margin-block-start']).toBe('calc(var(--spacing) * -6)')
+    expect(css!['row-gap']).toBeUndefined()
   })
 
-  it('q-gutter-none has a zero margin pair', () => {
+  it('q-gutter-y-lg gives every child the positive margin', async () => {
+    const gen = await createGenerator({
+      presets: [QuasarPreset({ styles: QuasarStyleEntries })]
+    })
+    const css = (await gen.generate('q-gutter-y-lg', { preflights: false })).css
+    expect(css).toMatch(
+      /\.q-gutter-y-lg\s*>\s*\*\s*\{[^}]*margin-block-start:\s*calc\(var\(--spacing\) \* 6\)/
+    )
+  })
+
+  it('q-col-gutter-x-md pads the children instead of margining them', async () => {
+    const css = matchRule('q-col-gutter-x-md')
+    expect(css).toBeDefined()
+    expect(css!['padding-inline-start']).toBeUndefined()
+    expect(css!['margin-inline-start']).toBe('calc(var(--spacing) * -4)')
+    const gen = await createGenerator({
+      presets: [QuasarPreset({ styles: QuasarStyleEntries })]
+    })
+    const sheet = (
+      await gen.generate('q-col-gutter-x-md', { preflights: false })
+    ).css
+    expect(sheet).toMatch(
+      /\.q-col-gutter-x-md\s*>\s*\*\s*\{[^}]*padding-inline-start:\s*calc\(var\(--spacing\) \* 4\)/
+    )
+  })
+
+  it('q-gutter-none states a literal zero, not a calc', () => {
     const css = matchRule('q-gutter-none')
     expect(css).toBeDefined()
-    expect(css!['margin-block-start']).toBe(
-      'calc(-1 * calc(var(--spacing) * 0))'
-    )
-    expect(css!['margin-inline-start']).toBe(
-      'calc(-1 * calc(var(--spacing) * 0))'
-    )
+    expect(css!['margin-block-start']).toBe('0')
+    expect(css!['margin-inline-start']).toBe('0')
   })
 
   it('wrap sets flex-wrap wrap', () => {

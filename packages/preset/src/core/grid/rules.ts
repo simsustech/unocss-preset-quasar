@@ -6,7 +6,9 @@ import type { ComponentRule } from '../../rules/types.js'
  *   companions ship on-demand via symbols.selector (no static preflight).
  * - col-N as single capture rule using --q-col-span variable.
  * - Responsive col-<bp>-N (sm/md/lg/xl) via single capture rule.
- * - Gutters as capture rules mapping size -> var(--q-space-*).
+ * - Gutters as capture rules mapping size -> a negative/positive margin pair on
+ *   `var(--spacing)`; the `-x`/`-y` axis classes are the same pair narrowed to
+ *   one axis (never `gap`, which does nothing on a `display: block` container).
  */
 
 const GUTTER_STEPS: Record<string, number> = {
@@ -208,30 +210,54 @@ export const gridRules = [
       // (`<div class="q-pa-md q-gutter-sm">`) stacked flush (measured y=18,18,18
       // where quasar.css puts 16,85,154). Emitted as logical properties, so the
       // RTL sheet needs no second rule.
-      const px = `calc(var(--spacing) * ${GUTTER_STEPS[size] ?? 0})`
+      // `none` states a literal `0` rather than `calc(var(--spacing) * -0)`,
+      // and the negative form is folded into one `calc` (a
+      // `calc(-1 * calc(…))` is the same length in every browser but reads as
+      // two nested calcs, which is what the modernization note asked to drop).
+      const n = GUTTER_STEPS[size] ?? 0
+      const positive = n === 0 ? '0' : `calc(var(--spacing) * ${n})`
+      const negative = n === 0 ? '0' : `calc(var(--spacing) * -${n})`
       yield {
-        'margin-block-start': `calc(-1 * ${px})`,
-        'margin-inline-start': `calc(-1 * ${px})`
+        'margin-block-start': negative,
+        'margin-inline-start': negative
       }
       yield {
         [symbols.selector]: (selector: string) => `${selector} > *`,
-        [col ? 'padding-block-start' : 'margin-block-start']: px,
-        [col ? 'padding-inline-start' : 'margin-inline-start']: px
+        [col ? 'padding-block-start' : 'margin-block-start']: positive,
+        [col ? 'padding-inline-start' : 'margin-inline-start']: positive
       }
     }
   ],
+  // The axis classes are the same pair, restricted to one axis. `gap` is not a
+  // substitute here either: quasar.css states `margin-left`/`margin-top` on the
+  // container and the positive counterpart on the children, and `column-gap`
+  // on a `display: block` container produced none of that spacing (measured
+  // 16, 36, 56 where quasar.css puts 32, 68, 104). Same step table, same
+  // logical properties, same `col` -> `padding` split.
   [
     /^q-(col-)?gutter-x-([a-z]+)$/,
-    function* ([, , size]: string[]) {
+    function* ([, col, size]: string[], { symbols }: any) {
+      const n = GUTTER_STEPS[size] ?? 0
+      const positive = n === 0 ? '0' : `calc(var(--spacing) * ${n})`
+      const negative = n === 0 ? '0' : `calc(var(--spacing) * -${n})`
+      yield { 'margin-inline-start': negative }
       yield {
-        'column-gap': `calc(var(--spacing) * ${GUTTER_STEPS[size] ?? 0})`
+        [symbols.selector]: (selector: string) => `${selector} > *`,
+        [col ? 'padding-inline-start' : 'margin-inline-start']: positive
       }
     }
   ],
   [
     /^q-(col-)?gutter-y-([a-z]+)$/,
-    function* ([, , size]: string[]) {
-      yield { 'row-gap': `calc(var(--spacing) * ${GUTTER_STEPS[size] ?? 0})` }
+    function* ([, col, size]: string[], { symbols }: any) {
+      const n = GUTTER_STEPS[size] ?? 0
+      const positive = n === 0 ? '0' : `calc(var(--spacing) * ${n})`
+      const negative = n === 0 ? '0' : `calc(var(--spacing) * -${n})`
+      yield { 'margin-block-start': negative }
+      yield {
+        [symbols.selector]: (selector: string) => `${selector} > *`,
+        [col ? 'padding-block-start' : 'margin-block-start']: positive
+      }
     }
   ],
 

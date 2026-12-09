@@ -56,17 +56,22 @@ The wrapper is load-bearing: without an at-rule frame, `.col-12` and `.col-sm` a
 ## Gutters
 
 ```html
-<div class="row q-gutter-md">column gap 16px</div>
-<div class="row q-gutter-x-sm">gap along the inline axis</div>
-<div class="row q-gutter-y-lg">gap along the block axis</div>
+<div class="row q-gutter-md">16px on both axes</div>
+<div class="row q-gutter-x-sm">8px along the inline axis</div>
+<div class="row q-gutter-y-lg">24px along the block axis</div>
 ```
 
-| Form                                    | Emits                                  |
-| --------------------------------------- | -------------------------------------- |
-| `q-gutter-{size}` / `q-gutter-x-{size}` | `column-gap: calc(var(--spacing) * N)` |
-| `q-gutter-y-{size}`                     | `row-gap: calc(var(--spacing) * N)`    |
+| Form                  | Container                                           | Direct children                                     |
+| --------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| `q-gutter-{size}`     | `margin-block-start: -N`, `margin-inline-start: -N` | `margin-block-start: N`, `margin-inline-start: N`   |
+| `q-col-gutter-{size}` | same negative margins                               | `padding-block-start: N`, `padding-inline-start: N` |
+| `q-gutter-x-{size}`   | `margin-inline-start: -N`                           | `margin-inline-start: N`                            |
+| `q-gutter-y-{size}`   | `margin-block-start: -N`                            | `margin-block-start: N`                             |
 
-Same steps as [Spacing](/core/spacing): `none 0, xs 1, sm 2, md 4, lg 6, xl 8`. The plain `q-gutter-*` emits only the column gap, as the reference does.
+Same steps as [Spacing](/core/spacing): `none 0, xs 1, sm 2, md 4, lg 6, xl 8`. Every form states the
+same negative-container/positive-child margin pair, which is what `quasar.css` does and the only
+mechanism that spaces a `display: block` container as well as a `row` — `gap` applies to flex,
+grid and multi-column containers only, so it left the block case flush.
 
 ## Engine flex still applies
 
