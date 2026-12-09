@@ -258,6 +258,18 @@ export const qcalendarRules = [
         opacity: '0.6'
       }
 
+      // A disabled interval (upstream 5.4). The colours are the disabled-date
+      // tokens, which flip on the scheme, so the dark fast path stays dropped.
+      yield {
+        [symbols.selector]: (selector) => `${selector} .q-disabled-interval`,
+        color: 'var(--q-calendar-disabled-date-color)',
+        background: 'var(--q-calendar-disabled-date-background) !important'
+      }
+      yield {
+        [symbols.selector]: (selector) => `${selector} .q-disabled-interval *`,
+        'pointer-events': 'none !important'
+      }
+
       // The scroll container's webkit scrollbar. Its width and colours are the
       // calendar's tokens, so a theme reaches them.
       yield {

@@ -185,8 +185,8 @@ So the condition resolves **for option 1, in its `--rounded` half only**:
 - **The `--rectangle` half of the drafted option is wrong, and the class assembly proves it.**
   `quasar.umd.js` builds the shape as
   `round ? 'round' : \`rectangle${rounded ? ' q-btn--rounded' : …}\``—`q-btn--rectangle`sits on
-*every* non-round button, i.e. on the spec's own text/outlined/contained. Scoping the release
-there would delete`min_width_px` from dialog actions and plain label buttons.
+  *every* non-round button, i.e. on the spec's own text/outlined/contained. Scoping the release
+  there would delete`min_width_px` from dialog actions and plain label buttons.
 
 **Implemented** (red→green, four new assertions in `test/buttons-spec.test.ts`): `.q-btn--rounded`
 states `min-width: auto`, and the fab/mini-fab rules re-assert their size token with `!important` —

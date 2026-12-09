@@ -8,10 +8,10 @@ Placeholder colour is decided in two places by the reference bundle, and both
 had drifted:
 
 1. **Hide only under a resting label.** `.q-field--labeled:not(.q-field--float)
-.q-field__native::placeholder` (and the `__input` twin) — the only rules the
+   .q-field__native::placeholder` (and the `__input` twin) — the only rules the
    reference declares for hiding.
 2. **Restore otherwise.** `.q-placeholder::placeholder { color: inherit;
-opacity: 0.7 }` — Quasar's `q-input`/`q-select` natives carry the
+   opacity: 0.7 }` — Quasar's `q-input`/`q-select` natives carry the
    `q-placeholder` class, so outside a resting label the placeholder takes the
    input's own colour at 0.7.
 
@@ -38,7 +38,7 @@ The preset deviated in both directions, on 2026-10-05:
 - The restore is emitted from `components/field/rules.ts`, keyed on the
   producible `q-field` base via `symbols.selector`:
   `{ [symbols.selector]: () => '.q-placeholder::placeholder', color: 'inherit',
-opacity: 0.7 }`. The matcher stays on a token the extractor produces; the
+  opacity: 0.7 }`. The matcher stays on a token the extractor produces; the
   pseudo lives in the emitted selector.
 - The dead `core/helpers/rules.ts` matcher is deleted rather than safelisted: a
   safelist entry would pin a candidate that mirrors markup no consumer writes.
