@@ -1,5 +1,123 @@
 # unocss-preset-quasar
 
+## 0.9.1
+
+### Patch Changes
+
+- 84c2424: Safelist the option group the Dialog plugin's `options` mode renders.
+
+  `$q.dialog({ options })` builds a QOptionGroup inside Quasar's own JS
+  (`DialogPluginComponent` → `getOptions`), and its `type` is `radio`, `checkbox` or
+  `toggle` (Quasar's `Dialog.json`, `options.definition.type`). A dialog is a call,
+  not a tag, so neither the group nor the control it holds appears in any source the
+  extractor reads — and `pluginSafelistMap.Dialog` carried only `q-dialog`. The
+  dialog's chrome rendered; its options did not.
+
+  Measured in petboarding (2026-12-08, admin accounts table, "add role" dialog):
+  four roles listed as unlabelled block text, no ring and no selected state. The
+  built sheet carried `q-checkbox__inner` 22 times — from a template that names
+  `<q-checkbox>` — and `q-radio__inner` zero times, though Quasar renders both from
+  the same factory. `.invisible` was in the sheet, so the native input was hidden and
+  the dialog was clickable but showed nothing: a 40×40 `.q-radio__inner` measured
+  `width: 0`.
+
+  With `q-option-group`, `q-radio`, `q-checkbox` and `q-toggle` on the Dialog
+  plugin's map, the same markup emits `.q-radio__inner` as a 40×40 ring with its
+  checked dot, and the group's inline layout. Four entries are enough: each base
+  yields its whole family from the component's own rule (`.q-radio__inner`,
+  `__inner--truthy`, `__bg`, `__label`, `__native`, `--dense`, `--dark`).
+
+  Cost, for an app that declares `Dialog` and names none of these components:
+  1.5 kB gzipped (12990 → 14536 B on the dialog sheet); in petboarding's app sheet
+  335166 → 345674 B raw, 53248 → 54576 B gzipped. The same trade ADR 0021 took for
+  the role utilities: the family is what `options.type` is documented to accept.
+
+  Verified: `emission.test.ts` gained a case that fails before this change (all four
+  selectors missing) and passes after; the full preset suite (93 files, 510 tests),
+  `pnpm build`, `pnpm lint`, `pnpm format:check` clean; the parity report runs
+  unchanged. Proved end to end by building petboarding against this preset locally:
+  before/after screenshots of the same QOptionGroup markup in
+  `.pi/evidence/role-add-dialog-unocss/` of that repository.
+
+- 0a9b889: Stack a labelled field that holds a checkbox, instead of floating its label over the box.
+
+  Quasar positions a field's label absolutely inside the control and centres the control's content, so a
+  checkbox inside a labelled field sat on top of the label. It is invisible in a wide field and obvious in
+  a narrow one: the shipped checkout line editor (`@modular-api/quasar-components`) puts "Prices incl. VAT"
+  in a field two of twenty-four columns wide, and it usually pulls the box up with an inline `-1em`
+  margin. Measured in SlimFact at 1440x900: label 110px of text in an 86px box, ellipsised to
+  "Prices incl…", and the checkbox drawn 21px through the label's second line
+  (`Screenshot_20261130_210101.png`).
+
+  Five declarations, in the `field` rules beside the existing `:has(.q-field__label)` height rules: the
+  label goes into flow and may wrap, the control grows under it (`height: auto` with
+  `--q-field-checkbox-control-min-height`), the control container stacks, and the checkbox's row reserves
+  `--q-field-checkbox-control-padding-top` — the space the consumer's own negative margin eats. The fifth
+  is the box's own `.q-checkbox { margin-top: 0; margin-bottom: 0 }`, which quasar.css already states for
+  this box and which the preset did not reproduce — found by diffing a consumer's app-level bridge against
+  the preset's rules, declaration by declaration.
+
+  Both token and margin declarations have to be stated in a form the browser and the cascade accept, which
+  the first cut got wrong twice. `--q-field-checkbox-control-min-height` is `56px` in every style: it was
+  `auto`, and `auto` is not a value `min-height` takes, so the declaration was dropped and the control
+  collapsed to `0` — measured in the consumer, field 106px with the box drawn 14px past its bottom edge.
+  The margins carry `!important`, because the line editor sets `-1em` **inline** and an inline declaration
+  beats any rule that is not important; stated plainly, the rule was emitted and lost, and the box kept
+  `-14px`. Measured after both: `-14px -> 0px`, overflow `14 -> 0`, field grows to contain the box. A field
+  whose box has no inline margin is unaffected, and the row's padding still supplies the space.
+
+  A field without a label is untouched, and so is a label without a checkbox.
+
+  Verified in the consumer against the local package with no app-level CSS: label unclipped on its own
+  lines, checkbox top == label bottom (gap 0), field 56 -> 75-106px depending on how many lines the label
+  takes. Gates: `pnpm run build` exit 0, 499/499 tests (90 files) including the new
+  `field-checkbox-label.test.ts` (9 cases, and the label case fails when the rule is reverted),
+  `oxlint` and `oxfmt --check` clean. 509/509 after the margin case was added.
+
+- 0e5858f: Put the `q-gutter-x-*` / `q-gutter-y-*` axis classes on the same margin pair the
+  plain gutter uses, and register the three custom properties whose type is knowable.
+
+  `q-gutter-x-md` / `q-gutter-y-md` used to emit `column-gap` / `row-gap`. `gap`
+  applies to flex, grid and multi-column containers only, so on the `display: block`
+  container Quasar's own markup uses (`<div class="q-pa-md q-gutter-y-md">`) the
+  children stacked flush: measured in the harness at 16px container padding with
+  20px children, tops `0, 20, 40` where `quasar.css` puts `0, 36, 72`. They now
+  state `margin-inline-start: calc(var(--spacing) * -N)` on the container and the
+  positive counterpart on the children — the pair the plain `q-gutter-*` already
+  used, with the same `col` → `padding` split — so block containers and flex rows
+  both space correctly, and a flex row renders the spacing it rendered before.
+  The parity baseline's two `-x` `column-gap` rows are retired accordingly.
+
+  The value forms shrink (`calc(var(--spacing) * -N)` instead of
+  `calc(-1 * calc(var(--spacing) * N))`, `0` for `q-gutter-none`), and `@property`
+  now registers `--q-bg-opacity` / `--q-text-opacity` as `<percentage>` and
+  `--q-col-span` as `<integer>`, so a missing or mis-typed value falls back to
+  `100%` / `12` instead of invalidating the `color-mix()` or `calc()` that reads it.
+
+  `q-gutter-y-md` on a block container now spaces its children; `q-gutter-x-md`,
+  `q-gutter-y-md` on a flex row render as before. Nothing else changed: the plain
+  `q-gutter-*` and `q-col-gutter-*` rules, and every other emitted byte, are
+  untouched.
+
+- d0fba76: Port `q-calendar`'s `.q-disabled-interval`, added by `@quasar/quasar-ui-qcalendar` 5.4.0.
+
+  The 5.4 stylesheet states the interval inside `.q-calendar`: the disabled-date
+  colour token with `!important` on the background, and `pointer-events: none`
+  on its children. The colour and background are the tokens the preset already
+  ships (`--q-calendar-disabled-date-color` / `-background`), so the rule reads
+  them and the scheme flip covers the dark twin, which stays unported with the
+  rest of the fast path.
+
+  `test/app-extensions-coverage.test.ts` compiles the library's own stylesheet and
+  requires every selector it produces to be emitted; it went red on the two
+  missing selectors and is green with the port.
+
+  The same refresh moves the preset's dependencies to `@unocss/*` 66.14 and
+  `quasar` 2.36, `sass` 1.108.2, `vitest` 5.1.2, and the root's tooling to
+  `oxfmt` 0.82 / `oxlint` 1.97 / `@commitlint/*` 21.3. oxfmt 0.82 formats
+  Markdown, so the ADR and audit documents are reindented where a wrapped line
+  continued at the left margin — text unchanged.
+
 ## 0.9.0
 
 ### Minor Changes
@@ -474,7 +592,7 @@
   `.q-link` has carried `color: var(--q-primary)` since the link-colour change,
   so content links stop hand-pairing primary. But Quasar reuses `q-link` on
   **clickable `q-item`s** (`QItem.js`: `isClickable` -> `q-item--clickable q-link
-cursor-pointer`) and on every **breadcrumb element** (`QBreadcrumbsEl.js`), and
+  cursor-pointer`) and on every **breadcrumb element** (`QBreadcrumbsEl.js`), and
   neither is a link. Unscoped, the colour painted every drawer, dashboard and menu
   row primary where the list spec wants `on-surface`
   (`ListTokens.ItemLabelTextColor`), and flattened the breadcrumb roles.
@@ -559,7 +677,7 @@ cursor-pointer`) and on every **breadcrumb element** (`QBreadcrumbsEl.js`), and
 
   `.q-dialog__inner` carried `max-width: 90vw; max-height: 90vh` — a leftover from when the
   inner painted the dialog surface. Under Quasar's runtime `fixed-full` (`position: fixed;
-inset: 0`) the clamp is over-constrained: left/top win, so the centering box lands at
+  inset: 0`) the clamp is over-constrained: left/top win, so the centering box lands at
   (0, 0) at 90vw × 90vh and `flex-center` centres every card inside it. Measured on the
   plugin dialog at 546 × 1146: left gap 46px vs right gap 100px, top 401px vs bottom 515px
   (5vw / 5vh of drift); the ResponsiveDialog fixture measured 32px vs 160px at 1280. The
@@ -609,7 +727,7 @@ inset: 0`) the clamp is over-constrained: left/top win, so the centering box lan
   inner `flex-direction: column`, which moves the main axis to the vertical and
   removes that horizontal shrink: measured at 375×667 the card sat at `x: -31`
   (spilling 31px off the left edge; 56px at 320px), so a `$q.dialog({ title,
-message })` such as petboarding's urgent homepage announcement did not fit the
+  message })` such as petboarding's urgent homepage announcement did not fit the
   screen. The inner is a row again, as stock renders it.
 
   **The button-group and infinite-scroll classes Quasar 2.34 applies now resolve.**
@@ -735,7 +853,7 @@ message })` such as petboarding's urgent homepage announcement did not fit the
   unconditionally (petboarding's `PetForm` is where it was first reported).
 
   The restore that was meant to balance them, `.q-placeholder::placeholder {
-color: inherit; opacity: 0.7 }`, sat in `core/helpers/rules.ts` behind a
+  color: inherit; opacity: 0.7 }`, sat in `core/helpers/rules.ts` behind a
   `/^q-placeholder::placeholder$/` matcher that can never fire — no extractor
   output or safelist entry produces a literal `::` candidate (the same defect
   family as `dead-matchers.test.ts`, which scans bare regex literals and misses
@@ -774,7 +892,7 @@ color: inherit; opacity: 0.7 }`, sat in `core/helpers/rules.ts` behind a
 
   Both paddings are gone. The arrow also went back into upstream's in-flow append
   row (`.q-select__dropdown-icon` no longer carries `position: absolute;
-right: 12px; top: 50%; translate: 0 -50%`), which is what had forced the flow to
+  right: 12px; top: 50%; translate: 0 -50%`), which is what had forced the flow to
   reserve the arrow's space by hand — `quasar@2.34.0` ships neither the paddings
   nor the positioning, and the control's own `padding: 0 12px` already holds the
   arrow 12px off the control's right edge. The input keeps upstream's
@@ -1181,7 +1299,7 @@ right: 12px; top: 50%; translate: 0 -50%`), which is what had forced the flow to
 - 3a125f7: Let the md3 FAB radius win over `q-btn--rounded`.
 
   Quasar's `QBtn` adds `q-btn--rounded` to every fab (`rounded || fab ||
-fabMini`), and `.q-btn--rounded` resolves to `var(--q-btn-rounded-radius)`
+  fabMini`), and `.q-btn--rounded` resolves to `var(--q-btn-rounded-radius)`
   = `--q-radius-xl` = 28px, emitted after `.q-btn--fab`. A 56px fab
   therefore computed to a full circle instead of md3's 16px.
 
@@ -1286,7 +1404,7 @@ fabMini`), and `.q-btn--rounded` resolves to `var(--q-btn-rounded-radius)`
   text/outlined/contained, and it keeps the floor.
 
   The element that asked for this is the occupancy day cell: `q-btn--outline
-q-btn--rectangle q-btn--rounded`, measured at 64x48 (a stadium — an action-button
+  q-btn--rectangle q-btn--rounded`, measured at 64x48 (a stadium — an action-button
   width against the 48dp floor's height). It is a calendar date, and MD2 sizes dates
   in the date-picker section: date bounding box 40x40dp, selected date 36x36dp,
   4dp apart (m2.material.io/components/date-pickers), with a 32x32dp minimum touch
@@ -1317,7 +1435,7 @@ q-btn--rectangle q-btn--rounded`, measured at 64x48 (a stadium — an action-but
 
   **Round buttons (AUD-MD2-002).** `.q-btn--round` paired `min-width: 3em`
   (font-relative, so 19/24/30/34/42px across contexts) with `min-height:
-var(--q-control-height)` (48px), making every round button an ellipse: 178
+  var(--q-control-height)` (48px), making every round button an ellipse: 178
   instances over both viewports, 54 of 56 on the admin routes alone. Both sides now
   come from one metric per style — md2 takes the md2 spec's button `min_width_px`
   (64) as its width _and_ height, md3 keeps `3em`/`auto` so its own audited
@@ -1677,7 +1795,7 @@ var(--q-control-height)` (48px), making every round button an ellipse: 178
 
   - `.q-item` now gets `display:flex; flex-wrap:nowrap`
   - new base `.q-item__section` rule adds `display:flex; flex-direction:column;
-flex-wrap:nowrap; align-items:stretch`
+    flex-wrap:nowrap; align-items:stretch`
 
   Applied to md3, md2 and unstyled styles.
 
