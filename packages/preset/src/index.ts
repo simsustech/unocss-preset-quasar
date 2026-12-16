@@ -114,8 +114,10 @@ const componentShortcuts = pickBySuffix(componentModules, 'Shortcuts')
  * token preflight instead. Everything else (the Quasar palette plus the brand
  * aliases) is a colour name that utilities address directly.
  */
-function paletteColors(theme: { colors: Record<string, unknown> }) {
-  const out: Record<string, unknown> = {}
+function paletteColors(theme: {
+  colors: Record<string, unknown>
+}): Record<string, string> {
+  const out: Record<string, string> = {}
   for (const [key, value] of Object.entries(theme.colors)) {
     if (key === 'light' || key === 'dark') continue
     if (typeof value !== 'string') continue
@@ -128,6 +130,60 @@ function paletteColors(theme: { colors: Record<string, unknown> }) {
   if (light && typeof light === 'object') {
     const primary = (light as Record<string, unknown>).primary
     if (typeof primary === 'string') out['light-primary'] = primary
+  }
+  return out
+}
+
+/** `red-8` is a step; every stepped palette entry ends in a number. */
+const isStep = (key: string) => /-\d+$/.test(key)
+
+/**
+ * The engine's colour map holds some names as a *record of steps*
+ * (`red: { 500: '#ef4444', … }`, which is what `presetWind4` ships) and others as a
+ * plain string. Spreading our bare `red: '#f44336'` over a record replaces it,
+ * and every stepped utility of that name stops resolving with no CSS emitted —
+ * the default rules still match the name, the record is simply gone. Measured on
+ * a kennel picker whose ten rating fills lost nine that way.
+ *
+ * So a name the consumer already steps keeps **one merged record**: the
+ * consumer's own steps, our `1`–`14` steps, and `DEFAULT` = the bare Quasar
+ * colour (Quasar composes `bg-red` with no step, so the bare name still has to
+ * resolve). A name the consumer holds as a string, or does not hold at all, is
+ * written flat, exactly as before.
+ */
+function mergePaletteColors(
+  consumer: Record<string, unknown>,
+  palette: Record<string, string>
+) {
+  const out: Record<string, unknown> = { ...consumer }
+  const bareNames = Object.keys(palette).filter((key) => !isStep(key))
+  const steps = new Map<string, Record<string, string>>()
+  for (const [key, value] of Object.entries(palette)) {
+    const name = bareNames.find(
+      (bare) =>
+        key.startsWith(`${bare}-`) && /^\d+$/.test(key.slice(bare.length + 1))
+    )
+    if (!name) continue
+    const record = steps.get(name) ?? {}
+    record[key.slice(name.length + 1)] = value
+    steps.set(name, record)
+  }
+
+  for (const name of bareNames) {
+    const bare = palette[name]
+    const own = out[name]
+    if (own && typeof own === 'object' && !Array.isArray(own)) {
+      out[name] = {
+        ...(own as Record<string, unknown>),
+        ...steps.get(name),
+        DEFAULT: bare
+      }
+      continue
+    }
+    out[name] = bare
+    for (const [step, value] of Object.entries(steps.get(name) ?? {})) {
+      out[`${name}-${step}`] = value
+    }
   }
   return out
 }
@@ -436,10 +492,7 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
     // without this the palette classes the safelist names resolve to nothing.
     extendTheme: (themeArg: { colors?: Record<string, unknown> }) => ({
       ...themeArg,
-      colors: {
-        ...(themeArg.colors ?? {}),
-        ...paletteColors(theme)
-      }
+      colors: mergePaletteColors(themeArg.colors ?? {}, paletteColors(theme))
     }),
     transformers: [transformerVariantGroup(), transformerDirectives()]
   }
