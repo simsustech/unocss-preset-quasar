@@ -256,6 +256,24 @@ export const itemRules = [
         'line-height': '1.2em'
       }
       yield {
+        // The anatomy's one-line ellipsis is right for a label that names one fact. A label that
+        // carries more must be able to say so, and Quasar already has the prop for it: `lines`
+        // (2 and up) writes `-webkit-line-clamp` and `-webkit-box` inline, which cannot wrap while
+        // `white-space: nowrap` stands. Anything carrying that clamp wins here.
+        [symbols.selector]: (selector) =>
+          `${selector}__label[style*="-webkit-line-clamp"]`,
+        'white-space': 'normal'
+      }
+      yield {
+        // ...and a label whose content is prose (a comment, a description, a date range) wraps
+        // without a clamp, which `lines` cannot express. One documented variant, so an app does
+        // not have to reach for utility classes on Quasar's own component.
+        [symbols.selector]: (selector) => `${selector}__label--wrap`,
+        'white-space': 'normal',
+        overflow: 'visible',
+        'text-overflow': 'clip'
+      }
+      yield {
         [symbols.selector]: (selector: string) =>
           `${selector}__label + .q-item__label`,
         'margin-top': '4px'
