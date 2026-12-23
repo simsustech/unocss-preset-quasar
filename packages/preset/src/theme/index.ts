@@ -776,26 +776,25 @@ export const rasterStyle: StyleEntry = {
       // fields
       fieldMinHeight: '28px',
       // Raster's own field box: one line of Geist at 15px/1.55 is 23.25px tall,
-      // so 28px holds a label-less field and nothing taller. A field that
-      // renders a label stacks the label (18.75px line) above the value, and
-      // 48px / 44px dense is the smallest box that keeps both inside the
-      // control with the floated label clear of the value (measured: label
-      // 8-26.75, value 22.4-45.6, floated label 0.5-14.6).
+      // so 28px holds a label-less field and nothing taller. A labelled field
+      // stacks the floated label (14.06px rendered) above the value: 52px gives
+      // it a 6.5px top inset, a 3.8px gap to the value and a 4.4px bottom inset
+      // (measured 2026-12-23; at 48px the label sat 0.5px from the top edge).
       fieldControlHeight: '28px',
       fieldControlHeightDense: '28px',
-      fieldControlHeightLabeled: '48px',
-      fieldControlHeightLabeledDense: '44px',
-      fieldControlHeightLabeledAuto: '44px',
+      fieldControlHeightLabeled: '52px',
+      fieldControlHeightLabeledDense: '48px',
+      fieldControlHeightLabeledAuto: '48px',
       fieldCheckboxControlMinHeight: '56px',
       drawerInsetFirst: '8px',
       drawerInsetSecond: '24px',
       drawerInsetThird: '40px',
       fieldCheckboxControlPaddingTop: '1em',
-      fieldLabelTop: '8px',
-      fieldLabelTopDense: '7px',
+      fieldLabelTop: '14px',
+      fieldLabelTopDense: '12px',
       fieldBorderWidth: '1px',
-      fieldPaddingX: '8px',
-      fieldPaddingY: '6px 8px',
+      fieldPaddingX: '12px',
+      fieldPaddingY: '6px 12px',
       // toggles stay compact
       toggleFontSize: '26px',
       toggleDenseFontSize: '22px',
