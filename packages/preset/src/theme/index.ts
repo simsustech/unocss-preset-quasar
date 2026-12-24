@@ -673,27 +673,39 @@ export const rasterStyle: StyleEntry = {
     },
     typography: {
       fontFamily: 'Geist, system-ui, sans-serif',
-      displayLarge: '600 44px/1.08 Geist',
-      displayMedium: '600 36px/1.1 Geist',
-      displaySmall: '600 30px/1.12 Geist',
-      headlineLarge: '600 26px/1.15 Geist',
-      headlineMedium: '600 22px/1.2 Geist',
-      headlineSmall: '600 19px/1.22 Geist',
+      // Display and headline roles tighten as they grow and carry a line box
+      // only a little taller than the type itself: at 44px a 1.08 line box
+      // reads like body copy scaled up, which is the one thing a display voice
+      // must not do. Titles and body stay at their measured leading — this is
+      // the top of the ramp, not a second scale.
+      displayLarge: '600 44px/1.04 Geist',
+      displayMedium: '600 36px/1.06 Geist',
+      displaySmall: '600 30px/1.08 Geist',
+      headlineLarge: '600 26px/1.1 Geist',
+      headlineMedium: '600 22px/1.14 Geist',
+      headlineSmall: '600 19px/1.18 Geist',
       titleLarge: '600 17px/1.25 Geist',
       titleMedium: '500 15px/1.3 Geist',
       titleSmall: '500 13.5px/1.3 Geist',
       bodyLarge: '400 15px/1.55 Geist',
       bodyLargeTracking: '0',
+      // The label voice is the one that opens: Geist Mono at 10px and Geist at
+      // 12–13px both read cramped at their own default spacing, and a font
+      // shorthand cannot carry `letter-spacing`.
+      labelTracking: '0.035em',
       bodyMedium: '400 13px/1.5 Geist',
       bodySmall: '400 12px/1.45 Geist',
       labelLarge: '500 13px/1.4 Geist',
       labelMedium: '500 12px/1.4 Geist',
       labelSmall: '500 10px/1.6 Geist Mono',
-      // Raster uses state layers sparingly: a hover is a tint, not a wash.
-      hoverOpacity: '0.04',
-      focusOpacity: '0.08',
-      pressedOpacity: '0.10',
-      draggedOpacity: '0.12'
+      // Raster uses state layers sparingly: a hover is a tint, not a wash — but
+      // a tint a 28px control can still show. At 4% a hover on a light surface
+      // lands inside the noise of the surface itself, so the floor is 6% and
+      // focus, which has to outrank hover at a glance, is 10%.
+      hoverOpacity: '0.06',
+      focusOpacity: '0.10',
+      pressedOpacity: '0.12',
+      draggedOpacity: '0.14'
     },
     elevation: {
       // Depth is a contour, not a blur: only overlays lift, and they lift once.

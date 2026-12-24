@@ -71,6 +71,9 @@ export const tableRules = [
         'font-size': 'var(--q-label-medium-size)',
         color: onSurfaceVariantText,
         'font-weight': 'var(--fontWeight-medium)',
+        // A column header is the densest small label in the preset, so it
+        // states the label role's own optics rather than the default spacing.
+        'letter-spacing': 'var(--q-label-tracking, normal)',
         'padding-inline': 'var(--q-space-lg)',
         // quasar: this value is Quasar's own, not a forked token
         'padding-block': '7px',

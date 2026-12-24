@@ -1,6 +1,6 @@
 # Typography
 
-Quasar's type classes are rules with fixed, Quasar-authored values — `text-h1` does not read the active style's type tokens, because these numbers are Quasar's own across every style. Style-varying type lives in the token system (`--q-type-*`), which component rules read.
+Quasar's type classes are rules with fixed, Quasar-authored values — `text-h1` does not read the active style's type tokens, because these numbers are Quasar's own across every style. Style-varying type lives in the token system (`--q-display-large`, `--q-label-small`, …), which component rules read.
 
 ## Headings and text
 
@@ -43,6 +43,16 @@ Web fonts come from the nested `presetWebFonts` — Roboto from Bunny by default
 
 ## Style-varying type
 
-The _component_ type scale is a token: each style entry carries `displayLarge…labelLarge`, tracking and state-layer opacities (`typography.hoverOpacity` — 8 % md3, 4 % md2; `pressedOpacity` — 12 % md3, 16 % md2). Those reach components through `var(--q-type-*)` references, so `setStyle()` changes them with everything else. The table above — the element-level `text-*` classes — stays constant by design.
+The _component_ type scale is a token: each style entry carries `displayLarge…labelLarge`, tracking and state-layer opacities (`typography.hoverOpacity` — 8 % md3, 4 % md2; `pressedOpacity` — 12 % md3, 16 % md2). Those reach components through `var(--q-display-large)`, `var(--q-label-small-size)` and the rest of the emitted `--q-*` set, so `setStyle()` changes them with everything else. The table above — the element-level `text-*` classes — stays constant by design.
+
+A role that is a font shorthand cannot carry tracking, so a style may state it separately:
+
+| Token               | Custom property           | Read by                                         |
+| ------------------- | ------------------------- | ----------------------------------------------- |
+| `bodyLargeTracking` | `--q-body-large-tracking` | field and textarea values                       |
+| `labelTracking`     | `--q-label-tracking`      | chip, table column header and tab labels        |
+| `hoverOpacity` …    | `--q-hover-opacity` …     | the state layers of every interactive component |
+
+`labelTracking` is optional: a role whose tracking the style leaves unstated keeps the value its rule was authored with, because the rule reads it through a `var()` fallback. That keeps a style that only changes text sizes from restating Quasar's spacing.
 
 Related: [Theming & Tokens](/core/theming) · [Typography tokens in MD3](/styles/material-design-3#typography)

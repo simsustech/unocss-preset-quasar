@@ -1,6 +1,7 @@
 import type { QuasarStyleEntry } from '../index.js'
 import { rasterStyle } from '../../theme/index.js'
 import { rasterNumeralsCss } from './fonts.js'
+import { rasterTouchCss } from './touch.js'
 
 /**
  * Raster: a style for screens a professional keeps on screen all day.
@@ -20,5 +21,8 @@ export const Raster: QuasarStyleEntry = {
   tokens: rasterStyle.tokens,
   // The figures a back office reads by column: tabular widths and a slashed
   // zero. The faces themselves depend on `rasterFonts` (see `index.ts`).
-  css: rasterNumeralsCss
+  //
+  // The second statement is the touch measure: the same style, at the box a
+  // finger needs (see `touch.ts`).
+  css: [rasterNumeralsCss, rasterTouchCss].join('\n')
 }

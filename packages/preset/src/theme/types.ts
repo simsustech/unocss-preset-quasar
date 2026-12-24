@@ -70,6 +70,15 @@ export interface TypographyTokens {
   bodyLarge: string
   /** MD3 body-large tracking (letter-spacing); no role shorthand carries it. */
   bodyLargeTracking: string
+  /**
+   * Tracking for the label roles: meta copy at 10–13px reads cramped at the
+   * default spacing and wants a touch of positive tracking, while a font
+   * shorthand cannot carry `letter-spacing`. Emitted as `--q-label-tracking` by
+   * the same token block that emits the rest, and read by every rule that states
+   * the label voice. Optional: a style that leaves it unset keeps the value its
+   * rule was authored with, through the rule's `var()` fallback.
+   */
+  labelTracking?: string
   bodyMedium: string
   bodySmall: string
   labelLarge: string

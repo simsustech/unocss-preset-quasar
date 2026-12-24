@@ -365,7 +365,8 @@ export const tabsRules = [
         'font-size': 'var(--q-label-large-size)',
         // quasar: this value is Quasar's own, not a forked token
         'line-height': '1.715em',
-        'font-weight': 'var(--fontWeight-medium)'
+        'font-weight': 'var(--fontWeight-medium)',
+        'letter-spacing': 'var(--q-label-tracking, normal)'
       }
       yield {
         [symbols.selector]: (selector) => `.body--dark ${selector}__indicator`,

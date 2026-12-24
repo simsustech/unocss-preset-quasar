@@ -14,6 +14,10 @@ export const chipRules = [
         // shorthand also carries Roboto, and `--q-label-large` is style-forked,
         // so MD2 and `unstyled` get their own label-large.
         font: 'var(--q-label-large)',
+        // A small label states its own optics: the shorthand cannot carry
+        // `letter-spacing`, and meta copy at 10-13px reads cramped at the
+        // default tracking.
+        'letter-spacing': 'var(--q-label-tracking, normal)',
         color:
           'color-mix(in oklab, var(--q-on-surface-variant) var(--q-text-opacity), transparent)',
         margin: '4px',
