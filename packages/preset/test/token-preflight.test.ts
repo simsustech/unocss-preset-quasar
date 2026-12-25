@@ -75,9 +75,9 @@ describe('createTokenPreflight', () => {
     const colorBlocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
       ([, , body]) => body.includes('--q-primary: var(--dark-primary)')
     )
-    expect(colorBlocks).toHaveLength(2)
+    expect(colorBlocks).toHaveLength(1)
     expect(colorBlocks[0][1]).toContain('body.body--dark.quasar-style-md2')
-    expect(colorBlocks[1][1]).toContain('body.body--dark.quasar-style-md2 *')
+    expect(colorBlocks[0][1]).toContain('body.body--dark.quasar-style-md2 *')
     const styleDark = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
       ([, selectors]) =>
         /^body\.body--dark\.quasar-style-[a-z0-9]+$/.test(selectors.trim())

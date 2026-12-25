@@ -237,24 +237,22 @@ function renderColorAliasBlock(
 }
 
 /**
- * The selector plus its subtree, as two blocks.
+ * The selector plus its subtree, as one selector list with one declaration list.
  *
  * A body-scoped block that states `--q-*` used to reach the descendants by inheritance alone.
  * The `*` alias block (1a⁰) now declares `--q-*` on every element, and an element's own
  * declaration beats an inherited one, so a scheme/theme override has to name the subtree to
  * keep winning — exactly the reach inheritance gave it before, stated instead of assumed.
  *
- * Emit the listed selectors and their descendant wildcards as two blocks, each
- * with one declaration list. The selectors carry the dark palette for `body`
- * and every style class without repeating the declarations per style; both the
- * base and `*` selectors remain in the sheet for the parity ratchet.
+ * Emit the listed selectors and their descendant wildcards in a single comma list, so the
+ * declarations are written once instead of once per selector group; each selector keeps its own
+ * specificity in a list. Every base and `*` selector stays in the sheet for the parity ratchet.
  */
 function subtreeBlock(selector: string | string[], lines: string[]): string {
   const body = lines.join('\n')
   const selectors = Array.isArray(selector) ? selector : [selector]
-  const base = selectors.join(', ')
-  const descendants = selectors.map((s) => `${s} *`).join(', ')
-  return `${base} {\n${body}\n}\n${descendants} {\n${body}\n}`
+  const all = [...selectors, ...selectors.map((s) => `${s} *`)]
+  return `${all.join(', ')} {\n${body}\n}`
 }
 
 /**
