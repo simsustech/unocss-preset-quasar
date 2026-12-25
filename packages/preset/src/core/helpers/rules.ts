@@ -364,6 +364,13 @@ export const helpersRules: ComponentRule[] = [
           opacity: 0.1
         }
       }
+      yield {
+        [symbols.selector]: (sel: string) => `${sel}:focus-visible`,
+        'outline-width': 'var(--q-focus-ring-width, 0px)',
+        'outline-style': 'solid',
+        'outline-color': 'var(--q-focus-ring-color, var(--q-primary))',
+        'outline-offset': 'var(--q-focus-ring-offset, 2px)'
+      }
     }
   ],
   [

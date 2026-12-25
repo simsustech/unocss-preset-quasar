@@ -25,8 +25,9 @@ setStyle('md3') // at runtime
 | Type         | Geist 12–15px body, `Geist Mono` for the small label role; display and headline roles tighten as they grow    | Roboto/Geist 14–16px body    |
 | Label voice  | +0.035em tracking on the label roles (chip, column header, tab)                                               | tracking as authored         |
 | State layers | hover 6 %, focus 10 %, press 12 %, drag 14 %                                                                  | hover 8 %, press 12 %        |
+| Focus ring   | 2px `--q-primary` outline, 2px offset on `:focus-visible` (focusable controls and field boxes)                | 0px outline reset            |
 | Pointer      | coarse pointer grows the box: 48px control/row/plain field, 32px chip, no type change                         | unchanged                    |
-| Motion       | 80 / 120 / 200 ms                                                                                             | 100 / 300 / 500 ms           |
+| Motion       | 80 / 120 / 200 ms; field and button transitions read the duration token                                       | 100 / 300 / 500 ms           |
 
 ## Depth is a contour, not a blur
 

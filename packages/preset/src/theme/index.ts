@@ -752,6 +752,11 @@ export const rasterStyle: StyleEntry = {
       btnFontWeight: 500,
       btnLineHeight: '1.2',
       btnMinHeight: '2.24em',
+      // A visible keyboard ring for the thin controls; styles that leave these
+      // unset keep the 0px reset in the rules.
+      focusRingWidth: '2px',
+      focusRingColor: 'var(--q-primary)',
+      focusRingOffset: '2px',
       // A 28px visual box on a fine pointer; the coarse-pointer block raises
       // the box itself to 48px (no separate hit area is painted).
       controlHeight: '28px',

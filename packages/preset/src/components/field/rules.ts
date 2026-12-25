@@ -175,6 +175,14 @@ export const fieldRules = [
         'outline-style': 'none !important'
       }
       yield {
+        [symbols.selector]: (selector) =>
+          `${selector}:has(.q-field__native:focus-visible) .q-field__control`,
+        'outline-width': 'var(--q-focus-ring-width, 0px)',
+        'outline-style': 'solid',
+        'outline-color': 'var(--q-focus-ring-color, var(--q-primary))',
+        'outline-offset': 'var(--q-focus-ring-offset, 2px)'
+      }
+      yield {
         [symbols.selector]: (selector) => `${selector}__native:invalid`,
         'outline-style': 'none !important',
         'box-shadow': 'none'

@@ -293,6 +293,14 @@ export interface ComponentTokens {
   stepperFontSize: string
   captionFontSize: string
   avatarFontSize: string
+  /**
+   * Keyboard focus ring (`:focus-visible`). Optional: when unset the rules fall
+   * back to a `0px` width, so styles that keep Quasar's outline reset unchanged
+   * do not emit these tokens.
+   */
+  focusRingWidth?: string
+  focusRingColor?: string
+  focusRingOffset?: string
 }
 
 export interface TokenBlock {
