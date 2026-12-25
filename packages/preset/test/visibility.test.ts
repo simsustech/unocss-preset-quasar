@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { visibilityRules } from '../src/core/visibility/rules.js'
+import {
+  visibilityRules,
+  responsiveVisibilityCss
+} from '../src/core/visibility/rules.js'
 
 function matchRule(
   selector: string
@@ -74,5 +77,29 @@ describe('visibilityRules', () => {
 
   it('returns undefined for unknown selectors', () => {
     expect(matchRule('not-a-real-class')).toBeUndefined()
+  })
+
+  it('carries lt-md as a rule with a media parent instead of pooled text', () => {
+    const entry = visibilityRules.find(
+      ([regex]) => regex instanceof RegExp && regex.test('lt-md')
+    )
+    expect(entry).toBeDefined()
+    const [regex, matcher] = entry!
+    expect(regex instanceof RegExp && regex.test('lt-md')).toBe(true)
+    const out = [
+      ...(matcher as any)(['lt-md'], {
+        symbols: { parent: '$$symbol-parent', selector: '$$symbol-selector' }
+      })
+    ]
+    expect(out.length).toBeGreaterThan(0)
+    expect(
+      out.every((item) => item['$$symbol-parent']?.startsWith('@media'))
+    ).toBe(true)
+    expect(responsiveVisibilityCss).not.toContain('.lt-md')
+    // The variant-colliding hide classes stay in the preflight text.
+    expect(responsiveVisibilityCss).toContain('.sm-hide')
+    expect(responsiveVisibilityCss).toContain('.md-hide')
+    expect(responsiveVisibilityCss).toContain('.lg-hide')
+    expect(responsiveVisibilityCss).toContain('.xl-hide')
   })
 })

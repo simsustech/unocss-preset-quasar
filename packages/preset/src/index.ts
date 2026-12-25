@@ -409,14 +409,12 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
         parts: options?.parts,
         recipes: options?.recipes
       }),
-      // Media-query families: responsive visibility (`lt-md`, `xs`, …), the
-      // orientation/print platform classes, and the per-component breakpoints
-      // (an item row with a control in its side slot stacks on phones; the
-      // dialog's edge-anchored variants span the viewport). A UnoCSS rule body
-      // cannot carry an at-rule (a nested `'@media …'` key is stringified as
-      // `[object Object]`), and these classes are added by Quasar or by markup
-      // with no source hint, so the reference emits them unconditionally —
-      // here, once, as text.
+      // Media-query families that still need pooled text: the variant-colliding
+      // visibility/print tail (`sm-hide`, `print-only`), the per-component
+      // breakpoints (an item row with a control in its side slot stacks on
+      // phones; the dialog's edge-anchored variants span the viewport), and
+      // keyframes/helper media that a selector rule cannot carry. The rest of
+      // visibility and orientation/print are rules with `symbols.parent` wrappers.
       {
         getCSS: () =>
           `${responsiveVisibilityCss}\n${platformMediaCss}\n${layoutMediaCss}\n${drawerMediaCss}\n${itemMediaCss}\n${tooltipMediaCss}\n${notificationMediaCss}\n${dialogMediaCss}\n${dialogPlatformCss}\n${quasarKeyframesCss}\n${animationHelperMediaCss}\n${mouseHelperCss}\n${animationHelperStaticCss}\n${animationHelperTokenCss}`

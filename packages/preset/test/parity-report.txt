@@ -1,6 +1,6 @@
-=== PARITY: 449/2401 (19%) ===
+=== PARITY: 492/2401 (20%) ===
 (2441 in fixture; 40 env-gated)
-Missing 1952 selectors:
+Missing 1909 selectors:
   ::backdrop
   :root
   :host
@@ -141,55 +141,12 @@ Missing 1952 selectors:
   body:not(.platform-ios) .platform-ios-only
   body:not(.platform-android) .platform-android-only
   body.platform-android .platform-android-hide
-  .orientation-landscape
-  .orientation-portrait
   .print-only
   .print-hide
-  .xs-hide
-  .gt-xs
-  .sm
-  .gt-sm
-  .md
-  .gt-md
-  .lg
-  .gt-lg
-  .xl
   .sm-hide
-  .xs
-  .lt-sm
-  .gt-sm
-  .md
-  .gt-md
-  .lg
-  .gt-lg
-  .xl
   .md-hide
-  .xs
-  .lt-sm
-  .sm
-  .lt-md
-  .gt-md
-  .lg
-  .gt-lg
-  .xl
   .lg-hide
-  .xs
-  .lt-sm
-  .sm
-  .lt-md
-  .md
-  .lt-lg
-  .gt-lg
-  .xl
   .xl-hide
-  .xs
-  .lt-sm
-  .sm
-  .lt-md
-  .md
-  .lt-lg
-  .lg
-  .lt-xl
   [dir=rtl] .q-breadcrumbs__separator .q-icon
   body.platform-android:not(.native-mobile) .q-dialog__inner--minimized > div
   .q-dialog__inner--top > div
@@ -1955,7 +1912,7 @@ Missing 1952 selectors:
   .animated
 
 --- BREAKDOWN ---
-  other: 283
+  other: 240
   field: 203
   table: 122
   btn: 90

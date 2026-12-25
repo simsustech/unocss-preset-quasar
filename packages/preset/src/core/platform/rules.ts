@@ -76,7 +76,7 @@ const platformOnlyRules: ComponentRule[] = ['ios', 'android'].map(
   ]
 )
 
-export const platformRules: ComponentRule[] = [
+const platformBaseRules: ComponentRule[] = [
   ...hideRules,
   ...onlyRules,
   ...platformHideRules,
@@ -84,16 +84,32 @@ export const platformRules: ComponentRule[] = [
 ]
 
 /**
- * Orientation and print families.
+ * Orientation classes become rules through `symbols.parent`.
  *
- * These need media queries, which a class rule cannot carry, so they are emitted
- * as CSS text (assembled in `src/index.ts`) with the same bodies as the
- * reference: `.orientation-landscape` is hidden in portrait, `.print-only` on
- * screen, `.print-hide` when printing.
+ * The print pair (`print-only`, `print-hide`) stays in the small pooled text
+ * below: `print-` is a built-in `variantPrint` prefix under the default
+ * separator, so a rule matcher never receives those names.
  */
+const platformMediaRules: ComponentRule[] = [
+  ['orientation-landscape', '@media all and (orientation: portrait)'],
+  ['orientation-portrait', '@media all and (orientation: landscape)']
+].map(([cls, parent]): ComponentRule => [
+  new RegExp(`^${cls}$`),
+  function* (_, { symbols }: any) {
+    yield {
+      [symbols.parent]: parent,
+      display: 'none !important'
+    }
+  }
+])
+
+/** The print tail left as pooled text in the preflight block. */
 export const platformMediaCss: string = [
-  '@media all and (orientation: portrait){.orientation-landscape{display:none !important}}',
-  '@media all and (orientation: landscape){.orientation-portrait{display:none !important}}',
   '@media screen{.print-only{display:none !important}}',
   '@media print{.print-hide{display:none !important}}'
 ].join('\n')
+
+export const platformRules: ComponentRule[] = [
+  ...platformBaseRules,
+  ...platformMediaRules
+]

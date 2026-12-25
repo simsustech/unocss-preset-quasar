@@ -97,6 +97,25 @@ describe('emission integrity', () => {
     ).toEqual([])
   })
 
+  it('emits orientation as rule parents and keeps print in preflight text', async () => {
+    const css = await generate(
+      'orientation-landscape orientation-portrait',
+      true
+    )
+    expect(css).toMatch(
+      /@media all and \(orientation: portrait\)\s*\{\s*\.orientation-landscape\s*\{\s*display:\s*none !important/
+    )
+    expect(css).toMatch(
+      /@media all and \(orientation: landscape\)\s*\{\s*\.orientation-portrait\s*\{\s*display:\s*none !important/
+    )
+    expect(css).toMatch(
+      /@media screen\{\.print-only\{display:none !important\}\}/
+    )
+    expect(css).toMatch(
+      /@media print\{\.print-hide\{display:none !important\}\}/
+    )
+  })
+
   it('emits the elevation utilities the reference ships', async () => {
     const css = await generate(
       'elevation-1 elevation-5 q-elevation-3 shadow-none no-shadow z-notify'

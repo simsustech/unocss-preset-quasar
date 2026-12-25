@@ -23,7 +23,7 @@ function rule(
   return [regex, matcher]
 }
 
-export const visibilityRules: ComponentRule[] = [
+const baseVisibilityRules: ComponentRule[] = [
   // Quasar hides native inputs with `hidden` (dynamic class). Source: quasar.css.
   rule(/^hidden$/, () => ({ display: 'none' })),
   // --- No-* resets ---
@@ -119,32 +119,74 @@ const breakpointQuery = (index: number): string => {
 /**
  * Responsive visibility (`xs`…`xl`, `lt-*`, `gt-*`, `*-hide`).
  *
- * Emitted as CSS text rather than as rules because a UnoCSS rule body cannot
- * carry an at-rule — a nested `'@media …'` key is stringified into
- * `[object Object]` by the generator (verified against unocss 66.10.1) — and
- * because the classes are added by Quasar or written in markup with no source
- * hint, so they must be emitted unconditionally, exactly as the reference does.
- * `src/index.ts` assembles this text into the preset's preflight block.
+ * The markup-only rules carry their `@media` wrapper through `symbols.parent`
+ * and reach the sheet because these classes are safelisted (or extracted from
+ * markup). Classes whose prefix is also a built-in engine variant
+ * (`sm-hide`, `md-hide`, `lg-hide`, `xl-hide`) are left in the small pooled CSS
+ * text below: with the default `:`/`-` separators `variantBreakpoints` strips
+ * the prefix first, so a rule matcher never receives those names.
  *
  * In each range the elements hidden are: every breakpoint class except the
  * active one, the active breakpoint's `-hide`, the `lt-*` classes at or below it
  * and the `gt-*` classes at or above it.
  */
-export const responsiveVisibilityCss: string = RESPONSIVE_BREAKPOINTS.map(
-  (breakpoint, index) => {
-    const hidden = [
+const visibilityMediaQueries = RESPONSIVE_BREAKPOINTS.map(
+  (breakpoint, index) => ({
+    query: breakpointQuery(index),
+    hidden: [
       ...RESPONSIVE_BREAKPOINTS.filter((_, other) => other !== index).map(
-        (other) => `.${other.name}`
+        (other) => other.name
       ),
-      `.${breakpoint.name}-hide`,
+      `${breakpoint.name}-hide`,
       // `lt-xs` and `gt-xl` do not exist.
       ...RESPONSIVE_BREAKPOINTS.slice(1, index + 1).map(
-        (other) => `.lt-${other.name}`
+        (other) => `lt-${other.name}`
       ),
       ...RESPONSIVE_BREAKPOINTS.slice(index, -1).map(
-        (other) => `.gt-${other.name}`
+        (other) => `gt-${other.name}`
       )
     ].sort()
-    return `@media ${breakpointQuery(index)}{${hidden.join(',')}{display:none !important}}`
+  })
+)
+
+const VARIANT_COLLIDING_HIDE_CLASSES = new Set([
+  'sm-hide',
+  'md-hide',
+  'lg-hide',
+  'xl-hide'
+])
+
+const visibilityClasses = [
+  ...new Set(visibilityMediaQueries.flatMap(({ hidden }) => hidden))
+].filter((cls) => !VARIANT_COLLIDING_HIDE_CLASSES.has(cls))
+
+const visibilityMediaRules: ComponentRule[] = visibilityClasses.map((cls) => [
+  new RegExp(`^${cls}$`),
+  function* (_, { symbols }: any) {
+    for (const { query, hidden } of visibilityMediaQueries) {
+      if (!hidden.includes(cls)) continue
+      yield {
+        [symbols.parent]: `@media ${query}`,
+        display: 'none !important'
+      }
+    }
   }
-).join('\n')
+])
+
+/** The variant-colliding tail, still as pooled text in the preflight block. */
+export const responsiveVisibilityCss: string = visibilityMediaQueries
+  .map(({ query, hidden }) => {
+    const selectors = hidden
+      .filter((cls) => VARIANT_COLLIDING_HIDE_CLASSES.has(cls))
+      .map((cls) => `.${cls}`)
+    return selectors.length > 0
+      ? `@media ${query}{${selectors.join(',')}{display:none !important}}`
+      : ''
+  })
+  .filter(Boolean)
+  .join('\n')
+
+export const visibilityRules: ComponentRule[] = [
+  ...baseVisibilityRules,
+  ...visibilityMediaRules
+]
