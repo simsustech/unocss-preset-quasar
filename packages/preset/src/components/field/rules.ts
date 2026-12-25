@@ -108,7 +108,7 @@ export const fieldRules = [
         'text-decoration': 'inherit',
         'text-transform': 'inherit',
         transition:
-          'transform 0.36s var(--q-easing-standard), max-width 0.324s var(--q-easing-standard)',
+          'transform var(--q-duration-medium) var(--q-easing-standard), max-width var(--q-duration-medium) var(--q-easing-standard)',
         'backface-visibility': 'hidden',
         left: '0',
         top: 'var(--q-field-label-top)'
@@ -280,7 +280,7 @@ export const fieldRules = [
         'border-bottom': '1px solid rgba(0, 0, 0, 0.42)',
         opacity: '0',
         transition:
-          'opacity 0.36s var(--q-easing-standard), background 0.36s var(--q-easing-standard)'
+          'opacity var(--q-duration-medium) var(--q-easing-standard), background var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -295,7 +295,8 @@ export const fieldRules = [
         'transform-origin': 'center bottom',
         transform: 'scale3d(0, 1, 1)',
         background: 'currentColor',
-        transition: 'transform 0.36s var(--q-easing-standard)'
+        transition:
+          'transform var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -350,7 +351,7 @@ export const fieldRules = [
         opacity: '0%',
         'border-bottom': '1px solid rgba(0, 0, 0, 0.42)',
         transition:
-          'opacity 0.36s var(--q-easing-standard), background 0.36s var(--q-easing-standard)'
+          'opacity var(--q-duration-medium) var(--q-easing-standard), background var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -359,7 +360,8 @@ export const fieldRules = [
         height: '2px',
         'transform-origin': 'center bottom',
         transform: 'scale3d(0, 1, 1)',
-        transition: 'transform 0.36s var(--q-easing-standard)',
+        transition:
+          'transform var(--q-duration-medium) var(--q-easing-standard)',
         top: 'auto'
       }
       yield {
@@ -410,7 +412,8 @@ export const fieldRules = [
         [symbols.selector]: (selector) =>
           `${selector}--outlined .q-field__control:before`,
         border: '1px solid rgba(0, 0, 0, 0.24)',
-        transition: 'border-color 0.36s var(--q-easing-standard)'
+        transition:
+          'border-color var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -423,7 +426,8 @@ export const fieldRules = [
         height: 'inherit',
         'border-radius': 'inherit',
         border: '2px solid transparent',
-        transition: 'border-color 0.36s var(--q-easing-standard)'
+        transition:
+          'border-color var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -455,7 +459,8 @@ export const fieldRules = [
         'border-color': 'rgba(0, 0, 0, 0.24)',
         'border-style': 'solid',
         'border-width': '1px',
-        transition: 'border-color 0.36s var(--q-easing-standard)'
+        transition:
+          'border-color var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -465,7 +470,8 @@ export const fieldRules = [
         height: 'inherit',
         'border-radius': 'inherit',
         'border-width': '2px',
-        transition: 'border-color 0.36s var(--q-easing-standard)'
+        transition:
+          'border-color var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -488,7 +494,8 @@ export const fieldRules = [
         [symbols.selector]: (selector) =>
           `${selector}--standard .q-field__control:before`,
         'border-bottom': '1px solid rgba(0, 0, 0, 0.24)',
-        transition: 'border-color 0.36s var(--q-easing-standard)'
+        transition:
+          'border-color var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -505,7 +512,8 @@ export const fieldRules = [
         'transform-origin': 'center bottom',
         transform: 'scale3d(0, 1, 1)',
         background: 'currentColor',
-        transition: 'transform 0.36s var(--q-easing-standard)'
+        transition:
+          'transform var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -539,7 +547,8 @@ export const fieldRules = [
         'border-bottom-left-radius': 'inherit',
         'border-bottom-right-radius': 'inherit',
         transform: 'scale3d(0, 1, 1)',
-        transition: 'transform 0.36s var(--q-easing-standard)',
+        transition:
+          'transform var(--q-duration-medium) var(--q-easing-standard)',
         top: 'auto'
       }
       yield {
@@ -863,7 +872,7 @@ export const fieldRules = [
         'max-width': '133%',
         transform: 'translateY(-40%) scale(0.75)',
         transition:
-          'transform 0.36s var(--q-easing-standard), max-width 0.396s var(--q-easing-standard)'
+          'transform var(--q-duration-medium) var(--q-easing-standard), max-width var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--error`,
@@ -1081,7 +1090,7 @@ export const fieldRules = [
         background: 'rgba(0, 0, 0, 0.07)',
         opacity: '0',
         transition:
-          'opacity 0.36s var(--q-easing-standard), background 0.36s var(--q-easing-standard)'
+          'opacity var(--q-duration-medium) var(--q-easing-standard), background var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -1119,7 +1128,7 @@ export const fieldRules = [
         'border-radius': 'var(--q-corner-extra-small)',
         'background-color': 'var(--q-surface-container-highest)',
         transition:
-          'box-shadow 0.36s var(--q-easing-standard), background-color 0.36s var(--q-easing-standard)'
+          'box-shadow var(--q-duration-medium) var(--q-easing-standard), background-color var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -1193,7 +1202,7 @@ export const fieldRules = [
         'background-color': 'rgba(0, 0, 0, 0.07)',
         opacity: '0%',
         transition:
-          'opacity 0.36s var(--q-easing-standard), background 0.36s var(--q-easing-standard)'
+          'opacity var(--q-duration-medium) var(--q-easing-standard), background var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -1377,12 +1386,12 @@ export const fieldRules = [
         opacity: '0',
         overflow: 'hidden',
         'white-space': 'pre-wrap',
-        transition: 'opacity 0.36s var(--q-easing-standard)'
+        transition: 'opacity var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
           `${selector}__shadow + .q-field__native::placeholder`,
-        transition: 'opacity 0.36s var(--q-easing-standard)'
+        transition: 'opacity var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -1403,7 +1412,7 @@ export const fieldRules = [
         color: 'rgba(0, 0, 0, 0.87)',
         outline: '0',
         padding: '6px 0',
-        transition: 'opacity 0.36s var(--q-easing-standard)',
+        transition: 'opacity var(--q-duration-medium) var(--q-easing-standard)',
         'white-space': 'nowrap',
         'padding-right': '4px'
       }
@@ -1428,7 +1437,7 @@ export const fieldRules = [
         'text-decoration': 'inherit',
         'text-transform': 'inherit',
         color: 'var(--q-on-surface)',
-        transition: 'opacity 0.36s var(--q-easing-standard)'
+        transition: 'opacity var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>
@@ -1449,7 +1458,7 @@ export const fieldRules = [
         color: 'rgba(0, 0, 0, 0.87)',
         outline: '0',
         padding: '6px 0',
-        transition: 'opacity 0.36s var(--q-easing-standard)',
+        transition: 'opacity var(--q-duration-medium) var(--q-easing-standard)',
         'white-space': 'nowrap',
         'padding-left': '4px'
       }
@@ -1474,7 +1483,7 @@ export const fieldRules = [
         'text-decoration': 'inherit',
         'text-transform': 'inherit',
         color: 'var(--q-on-surface)',
-        transition: 'opacity 0.36s var(--q-easing-standard)'
+        transition: 'opacity var(--q-duration-medium) var(--q-easing-standard)'
       }
       yield {
         [symbols.selector]: (selector) =>

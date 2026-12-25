@@ -430,6 +430,8 @@ function canonical(value) {
     /color-mix\(\s*in\s+[\w-]+\s*,\s*([^,()]+?)\s+([\d.]+)%\s*,\s*transparent\s*\)/g,
     (whole, color, percent) => literalRgba(color, Number(percent)) ?? whole
   )
+  // Time units are equivalent across the two sheets: 0.3s and 300ms match.
+  v = v.replace(/(\d*\.?\d+)s(?![a-z])/g, (_, n) => `${Number(n) * 1000}ms`)
   return v.replace(/\s+/g, '')
 }
 

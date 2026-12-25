@@ -247,7 +247,7 @@ export const btnRules = [
         'align-items': 'center',
         'justify-content': 'center',
         gap: 'var(--q-btn-content-gap)',
-        transition: 'opacity 0.3s',
+        transition: 'opacity var(--q-duration-medium)',
         'z-index': '0'
       }
       yield {
