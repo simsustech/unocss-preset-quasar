@@ -34,6 +34,7 @@ import {
   md3TokenSafelist
 } from './safelist.js'
 import { gridBreakpointVariants } from './core/grid/variants.js'
+import { mediaQueryVariants } from './core/media/variants.js'
 import * as componentModules from './components/index.js'
 import * as coreModules from './core/index.js'
 import {
@@ -467,8 +468,12 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
     ]),
     // The responsive `col-<bp>` / `col-<bp>-N` names carry their breakpoint in
     // the class name, so the media wrapper has to come from a variant; a rule
-    // body cannot carry an at-rule (see core/grid/variants.ts).
-    variants: gridBreakpointVariants(theme.breakpoints),
+    // body cannot carry an at-rule (see core/grid/variants.ts). `coarse:`,
+    // `reduced-motion:`, `contrast-more:` and `forced-colors:` join it.
+    variants: [
+      ...gridBreakpointVariants(theme.breakpoints),
+      ...mediaQueryVariants()
+    ],
     shortcuts: [...coreShortcuts, ...componentShortcuts, ...appShortcuts],
     // Values that name classes (icons, transitions) cannot be safelisted, so
     // they are derived from the markup instead — see extractor.ts.
