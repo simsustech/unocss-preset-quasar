@@ -167,13 +167,12 @@ describe('the md2 corner scale keeps the spec extra-small', () => {
    * so a selector's value is the first block that actually declares it.
    */
   const declaredIn = (selector: string): string | undefined => {
-    const blocks = css.match(
-      new RegExp(
-        `(?:^|\\n)${selector.replace(/\./g, '\\.')} \\{([^}]*)\\}`,
-        'g'
+    const blocks = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter(([, selectors]) =>
+        selectors.split(',').some((part) => part.trim() === selector)
       )
-    )
-    for (const block of blocks ?? []) {
+      .map(([, , body]) => body)
+    for (const block of blocks) {
       const declared = block.match(new RegExp(`--${CORNER}:\\s*([^;\\n]+)`))
       if (declared) return declared[1].trim()
     }

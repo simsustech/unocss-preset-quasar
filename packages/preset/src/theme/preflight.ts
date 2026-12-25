@@ -9,7 +9,7 @@ import { engineNamespaceTokens, quasarDefaults } from './engine.js'
  * - Default style tokens on body (zero-config; body so runtime setThemeColors
  *   overrides on document.body win over build-time values)
  * - Per-style overrides on body.quasar-style-{name} (only tokens that differ from default)
- * - Dark overrides on body.body--dark (default) and body.body--dark.quasar-style-{name}
+ * - Dark overrides on body.body--dark (shared palette) and a style's own dark-twin tokens
  */
 export function createTokenPreflight(params: {
   colors: ColorBlock
@@ -112,7 +112,13 @@ export function createTokenPreflight(params: {
         }
       }
       // 4. Dark overrides: ONLY color tokens (shape/typography/etc are same in dark)
-      parts.push(renderColorDarkBlock('body.body--dark', params.colors.dark))
+      const darkSelectors = [
+        'body.body--dark',
+        ...params.styles.map(
+          (style) => `body.body--dark.quasar-style-${style.name}`
+        )
+      ]
+      parts.push(renderColorDarkBlock(darkSelectors, params.colors.dark))
       // 4d. The default style's dark-side token values. A token may carry its
       // own dark value (see `TokenValue`), and without this only the *other*
       // styles got theirs — their diff is emitted in 4c, while the default
@@ -134,18 +140,17 @@ export function createTokenPreflight(params: {
       }
       // 4a. Dark overrides for the Quasar brand aliases (--q-dark-page etc.
       // would otherwise keep resolving to the light palette in dark mode)
-      parts.push(renderQuasarDarkBlock('body.body--dark', params.colors))
+      parts.push(renderQuasarDarkBlock(darkSelectors, params.colors))
       // 4b. Dark tokens on :root (for .q-dark utility to reference)
       parts.push(
         renderColorBlock(':root', params.colors.dark, undefined, '-dark')
       )
-      // 4c. Per-style dark: the combination the reference emits for every style
-      // entry, so `body.body--dark.quasar-style-md2` resolves the same tokens as
-      // `body.body--dark` rather than falling back to the light palette.
+      // 4c. Per-style dark tokens. The shared colour blocks emitted in 4 and 4a
+      // already list every `body.body--dark.quasar-style-<name>` selector, so
+      // repeating their declarations per style only multiplied the sheet. Only
+      // the style's own dark-twin tokens need a higher-specificity block here.
       for (const style of params.styles) {
         const selector = `body.body--dark.quasar-style-${style.name}`
-        parts.push(renderColorDarkBlock(selector, params.colors.dark))
-        parts.push(renderQuasarDarkBlock(selector, params.colors))
         // The dark side of this style's tokens. The selector is a superset of
         // `body.quasar-style-<name>`, so these win in dark mode. Only tokens
         // the cascade would leave at the wrong value are emitted; see
@@ -239,13 +244,17 @@ function renderColorAliasBlock(
  * declaration beats an inherited one, so a scheme/theme override has to name the subtree to
  * keep winning — exactly the reach inheritance gave it before, stated instead of assumed.
  *
- * Two blocks rather than one selector list so the base block keeps its own exact selector: a
- * selector-qualified read (`body.body--dark` → value) still finds it, and a comma before the
- * brace hides the block from every such lookup.
+ * Emit the listed selectors and their descendant wildcards as two blocks, each
+ * with one declaration list. The selectors carry the dark palette for `body`
+ * and every style class without repeating the declarations per style; both the
+ * base and `*` selectors remain in the sheet for the parity ratchet.
  */
-function subtreeBlock(selector: string, lines: string[]): string {
+function subtreeBlock(selector: string | string[], lines: string[]): string {
   const body = lines.join('\n')
-  return `${selector} {\n${body}\n}\n${selector} * {\n${body}\n}`
+  const selectors = Array.isArray(selector) ? selector : [selector]
+  const base = selectors.join(', ')
+  const descendants = selectors.map((s) => `${s} *`).join(', ')
+  return `${base} {\n${body}\n}\n${descendants} {\n${body}\n}`
 }
 
 /**
@@ -389,7 +398,7 @@ function renderShadowBlock(selector: string): string {
 }
 
 function renderColorDarkBlock(
-  selector: string,
+  selectors: string[],
   colors: TokenBlock['color']
 ): string {
   const lines: string[] = []
@@ -398,7 +407,7 @@ function renderColorDarkBlock(
     // reaches the components without a second write to `--q-*`.
     lines.push(`  --q-${kebab(key)}: var(--dark-${kebab(key)});`)
   }
-  return subtreeBlock(selector, lines)
+  return subtreeBlock(selectors, lines)
 }
 
 /**
@@ -410,7 +419,10 @@ function renderColorDarkBlock(
  * STATUS_TONE in theme/colors.ts). info/warning stay shared — nothing in the
  * app renders them, so no contrast measurement covers them.
  */
-function renderQuasarDarkBlock(selector: string, colors: ColorBlock): string {
+function renderQuasarDarkBlock(
+  selectors: string[],
+  colors: ColorBlock
+): string {
   const dark = asRecord(colors.dark)
   // NOTE: --q-primary/--q-secondary are already swapped by renderColorDarkBlock
   // above (identical values); only aliases with no Material-key equivalent go here.
@@ -428,7 +440,7 @@ function renderQuasarDarkBlock(selector: string, colors: ColorBlock): string {
     ['--q-dark', dark['surface']]
   )
   const lines = pairs.map(([prop, value]) => `  ${prop}: ${value};`)
-  return subtreeBlock(selector, lines)
+  return subtreeBlock(selectors, lines)
 }
 
 type TokenCategories = Omit<TokenBlock, 'color'>

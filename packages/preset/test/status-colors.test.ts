@@ -38,7 +38,7 @@ function contrast(a: string, b: string): number {
 }
 
 /**
- * Every declaration block whose selector *is* `needle` (exact, not substring).
+ * Every declaration block whose selector list contains `needle`.
  *
  * Plural on purpose: the sheet states `body.body--dark` three times — the
  * colour roles, the Quasar aliases (this fix) and the shadow primitives — so a
@@ -47,7 +47,9 @@ function contrast(a: string, b: string): number {
  */
 function blocks(css: string, needle: string): string[] {
   return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter((match) => match[1].trim() === needle)
+    .filter((match) =>
+      match[1].split(',').some((part) => part.trim() === needle)
+    )
     .map((match) => match[2])
 }
 

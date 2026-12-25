@@ -30,7 +30,7 @@ describe('createTokenPreflight', () => {
 
   it('emits dark color overrides on body.body--dark', () => {
     const css = createTokenPreflight(params).getCSS({} as any)
-    expect(css).toMatch(/body\.body--dark\s*\{[^}]*--q-primary/)
+    expect(css).toMatch(/body\.body--dark(?:,\s*[^{]+)?\s*\{[^}]*--q-primary/)
   })
 
   it('does not restate pair-less default tokens on body.body--dark', () => {
@@ -39,7 +39,9 @@ describe('createTokenPreflight', () => {
       defaultStyle: md3Style,
       styles: [md3Style]
     }).getCSS({} as any)
-    const darkBlocks = [...css.matchAll(/body\.body--dark\s*\{([^}]*)\}/g)]
+    const darkBlocks = [
+      ...css.matchAll(/body\.body--dark(?:,\s*[^{]+)?\s*\{([^}]*)\}/g)
+    ]
     expect(darkBlocks.length).toBeGreaterThan(0)
     for (const [, body] of darkBlocks) {
       expect(body).not.toContain('--q-corner-extra-small')
@@ -60,6 +62,30 @@ describe('createTokenPreflight', () => {
     )
     for (const [, body] of darkRaster) {
       expect(body).not.toContain('--q-control-height')
+    }
+  })
+
+  it('does not repeat shared dark colour blocks per style', () => {
+    const css = createTokenPreflight({
+      ...params,
+      defaultStyle: md3Style,
+      styles: [md3Style, md2Style]
+    }).getCSS({} as any)
+    expect(css).toMatch(/body\.body--dark(?:,\s*[^{]+)?\s*\{[^}]*--q-primary/)
+    const colorBlocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, , body]) => body.includes('--q-primary: var(--dark-primary)')
+    )
+    expect(colorBlocks).toHaveLength(2)
+    expect(colorBlocks[0][1]).toContain('body.body--dark.quasar-style-md2')
+    expect(colorBlocks[1][1]).toContain('body.body--dark.quasar-style-md2 *')
+    const styleDark = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, selectors]) =>
+        /^body\.body--dark\.quasar-style-[a-z0-9]+$/.test(selectors.trim())
+    )
+    expect(styleDark.length).toBeGreaterThan(0)
+    for (const [, , body] of styleDark) {
+      expect(body).not.toMatch(/var\(--dark-/)
+      expect(body).not.toMatch(/--q-(accent|positive|negative|dark-page):/)
     }
   })
 
@@ -155,12 +181,14 @@ describe('dark brand aliases', () => {
       styles: builtinStyles
     }).getCSS({} as any)
     expect(css).toMatch(
-      /body\.body--dark\s*\{[^}]*--q-dark-page:\s*#[0-9a-f]{6}/i
+      /body\.body--dark(?:,\s*[^{]+)?\s*\{[^}]*--q-dark-page:\s*#[0-9a-f]{6}/i
     )
     // dark-page must differ from the light background (not resolve light)
     const lightBg = (colors.light as any).background
     expect(css).not.toMatch(
-      new RegExp(`body\\.body--dark\\s*\\{[^}]*--q-dark-page:\\s*${lightBg}`)
+      new RegExp(
+        `body\\.body--dark(?:,\\s*[^{]+)?\\s*\\{[^}]*--q-dark-page:\\s*${lightBg}`
+      )
     )
   })
 })
