@@ -647,10 +647,10 @@ export const unstyledStyle: StyleEntry = {
 /**
  * Raster: same structure and palette as md3, different measure.
  *
- * The values are the ones the comps measured: 4px corners, a 28px control with a
- * 48px hit area (the ADR-0008 floor is kept as `controlTarget`), two type voices
- * (Geist for text, Geist Mono for figures), no shadow inside a list, and a
- * 120ms standard curve with no spring.
+ * The values are the ones the comps measured: 4px corners, a 28px control (the
+ * coarse-pointer block raises the box to 48px), two type voices (Geist for text,
+ * Geist Mono for figures), no shadow inside a list, and a 120ms standard curve
+ * with no spring.
  */
 export const rasterStyle: StyleEntry = {
   name: 'raster',
@@ -752,8 +752,8 @@ export const rasterStyle: StyleEntry = {
       btnFontWeight: 500,
       btnLineHeight: '1.2',
       btnMinHeight: '2.24em',
-      // ADR-0008 keeps the 48dp floor: it moves from the visual side to the
-      // hit area, so a 28px button still has a 48px target.
+      // A 28px visual box on a fine pointer; the coarse-pointer block raises
+      // the box itself to 48px (no separate hit area is painted).
       controlHeight: '28px',
       btnShadow: 'none',
       btnPressedShadow: 'none',

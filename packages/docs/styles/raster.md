@@ -17,7 +17,7 @@ setStyle('md3') // at runtime
 | ------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | Radii        | 2 / 3 / 4 / 6 / 8 / 12px — the whole ladder is tighter                                                        | 4 … 28px, pill buttons       |
 | Button       | `--q-radius-sm` (3px), no shadow, `text-transform: none`, 12.5px/500                                          | 28px pill, tonal fill        |
-| Button box   | `--q-control-height: 28px` — the 48 dp floor stays, as the hit area (ADR-0008)                                | 48px visual, pill            |
+| Button box   | `--q-control-height: 28px` visual box (the box is the hit target; 48px under coarse pointer)                  | 48px visual, pill            |
 | List row     | 30px one-line (26px dense), 10px gap between slots                                                            | 56px one-line                |
 | Tabs         | a 2px underline, square ends                                                                                  | a full-height pill indicator |
 | Elevation    | levels 0 and 1 draw **nothing**; 2–5 are soft, negative-spread shadows                                        | five tonal step vectors      |
@@ -25,22 +25,22 @@ setStyle('md3') // at runtime
 | Type         | Geist 12–15px body, `Geist Mono` for the small label role; display and headline roles tighten as they grow    | Roboto/Geist 14–16px body    |
 | Label voice  | +0.035em tracking on the label roles (chip, column header, tab)                                               | tracking as authored         |
 | State layers | hover 6 %, focus 10 %, press 12 %, drag 14 %                                                                  | hover 8 %, press 12 %        |
-| Pointer      | the same style on a coarse pointer: 48px control and 48px row, no type change                                 | unchanged                    |
+| Pointer      | coarse pointer grows the box: 48px control/row/plain field, 32px chip, no type change                         | unchanged                    |
 | Motion       | 80 / 120 / 200 ms                                                                                             | 100 / 300 / 500 ms           |
 
 ## Depth is a contour, not a blur
 
-Raster's first two elevation levels resolve to `none`. A card, an item, a button and a field sit on the surface and are separated by a 1px `--q-outline-variant` hairline; only an overlay — a menu, a dialog, a tooltip — lifts, and its shadow is a single soft pass (`0 4px 10px -6px rgba(0,0,0,.22)`), not a stack. No surface inside a list carries a shadow, because nothing inside a list is an overlay.
+Raster's first two elevation levels resolve to `none`. A card, an item, a button and a field sit on the surface and are separated by a 1px `--q-outline-variant` hairline; only an overlay — a menu, a dialog, a tooltip — lifts, and its shadow is a single soft pass (`0 4px 10px -6px rgba(0,0,0,.22)`), not a stack. No surface inside a list carries a shadow, because nothing inside a list is an overlay. Under `forced-colors: active`, the two contour roles (`--q-outline-variant` and `--q-separator-color`) restate as `CanvasText` so the hairlines survive Windows high-contrast mode.
 
 ## The measure is the style
 
-The visual control is 28px and the one-line row is 30px, so a dense toolbar or a data table fits about half again as many rows on the same screen. The floor that makes Quasar touch-friendly is not removed: `--q-control-height` keeps the 48 dp **hit area**, and the visual box shrinks inside it — the same split ADR-0008 made for every style, read here at its tightest.
+The visual control is 28px and the one-line row is 30px, so a dense toolbar or a data table fits about half again as many rows on the same screen. That box is the hit target on a fine pointer: unlike ADR-0008's 48dp floor, no larger invisible area sits behind it. The floor applies through the second measure below, where a coarse pointer grows the box itself to 48px.
 
 28px is the box for a field with **no label**: one 15px/1.55 line (23.25px) and its border. A field that renders a label stacks two lines — the 18.75px label above the value — and no box that holds both can be 28px. Those fields take `--q-field-control-height-labeled`: **52px**, or **48px** dense, which keeps the label, the value and the floated label inside the control with no collision (measured 2026-12-23). The rule reads `.q-field:has(.q-field__label)`, so a plain field whose label floats gets the taller box too — a label-less field keeps the 28px.
 
 ## One style, two measures
 
-A 28px control and a 30px row are read, not aimed at: with a pointer that is the point, with a finger it is a 28px target. Raster keeps one style and two measures — under `@media (pointer: coarse)` the _box_ grows (48px control, 48px row) while the type, the padding and every alignment stay put, so a phone hits comfortably without rendering the desktop measure at 130 %. Coarse is the pointer, not the width: a touch laptop and a phone both take it, a narrow desktop window does not.
+A 28px control and a 30px row are read, not aimed at: with a pointer that is the point, with a finger it is a 28px target. Raster keeps one style and two measures — under `@media (pointer: coarse)` the _box_ grows (48px control, 48px row, 48px plain field, 32px chip) while the type, the padding and every alignment stay put, so a phone hits comfortably without rendering the desktop measure at 130 %. Labelled fields already measure 52px, so their box needs no change. Coarse is the pointer, not the width: a touch laptop and a phone both take it, a narrow desktop window does not.
 
 A token states one value per role and has no syntax for a media query, so this override lives in the entry's scoped sheet (`styles/raster/touch.ts`). It is emitted after the token block, at the same specificity, and the declared tokens stay the values everything else reads — a component that composes `var(--q-control-height)` follows the pointer without knowing about it.
 
@@ -99,6 +99,6 @@ Like MD2 and MD3, Raster ships no colour block: `sourceColor` drives the same to
 
 ## Where the values live
 
-`Raster` in `src/styles/raster/index.ts` — a token entry with **no rules of its own**: every value is a token in `rasterStyle` (`src/theme/index.ts`), carried into the sheet by the token preflight. Its one scoped sheet (`styles/raster/touch.ts`, the coarse-pointer measure) is emitted with it and only when `Raster` is listed. Nothing ships otherwise.
+`Raster` in `src/styles/raster/index.ts` — a token entry with **no rules of its own**: every value is a token in `rasterStyle` (`src/theme/index.ts`), carried into the sheet by the token preflight. Its scoped sheets — `styles/raster/touch.ts` (coarse-pointer measure), `styles/raster/forced-colors.ts` (Windows HCM contours) and the tabular numerals — are emitted with it and only when `Raster` is listed. Nothing ships otherwise.
 
 Related: [Styles overview](/styles/overview) · [Elevation](/core/elevation) · [Runtime Switching](/styles/scoping) · [Decisions](/architecture/decisions)

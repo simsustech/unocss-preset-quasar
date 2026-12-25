@@ -48,3 +48,12 @@ describe('Raster forced colours', () => {
     expect(await sheet([md3])).not.toContain('CanvasText')
   })
 })
+
+describe('Raster state layers', () => {
+  it('keeps the documented opacities in the Raster typography tokens', () => {
+    expect(raster.tokens.typography.hoverOpacity).toBe('0.06')
+    expect(raster.tokens.typography.focusOpacity).toBe('0.10')
+    expect(raster.tokens.typography.pressedOpacity).toBe('0.12')
+    expect(raster.tokens.typography.draggedOpacity).toBe('0.14')
+  })
+})
