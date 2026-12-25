@@ -119,9 +119,19 @@ export function createTokenPreflight(params: {
       // style's own dark side had nowhere to go. There is no colour category
       // here to clobber: `TokenBlock.color` is shared, not per-style, and its
       // dark counterparts are emitted in 4 above.
-      parts.push(
-        renderTokenBlock('body.body--dark', params.defaultStyle.tokens, 'dark')
+      //
+      // Only tokens whose dark value differs from their light one belong here:
+      // a pair-less token already resolves through step 2, and restating it
+      // later would override a style's own light block in dark mode.
+      const defaultDarkTokens = filterTokens(
+        params.defaultStyle.tokens,
+        (value) => tokenValue(value, 'dark') !== tokenValue(value, 'light')
       )
+      if (Object.keys(defaultDarkTokens).length > 0) {
+        parts.push(
+          renderTokenBlock('body.body--dark', defaultDarkTokens, 'dark')
+        )
+      }
       // 4a. Dark overrides for the Quasar brand aliases (--q-dark-page etc.
       // would otherwise keep resolving to the light palette in dark mode)
       parts.push(renderQuasarDarkBlock('body.body--dark', params.colors))
@@ -137,11 +147,12 @@ export function createTokenPreflight(params: {
         parts.push(renderColorDarkBlock(selector, params.colors.dark))
         parts.push(renderQuasarDarkBlock(selector, params.colors))
         // The dark side of this style's tokens. The selector is a superset of
-        // `body.quasar-style-<name>`, so these win in dark mode.
-        const darkDiff = diffTokens(
+        // `body.quasar-style-<name>`, so these win in dark mode. Only tokens
+        // the cascade would leave at the wrong value are emitted; see
+        // `darkDiffTokens`.
+        const darkDiff = darkDiffTokens(
           params.defaultStyle.tokens,
-          style.tokens,
-          'dark'
+          style.tokens
         )
         if (Object.keys(darkDiff).length > 0) {
           parts.push(renderTokenBlock(selector, darkDiff, 'dark'))
@@ -510,6 +521,57 @@ function diffTokens(
     }
   }
   return diff as Partial<TokenCategories>
+}
+
+/**
+ * Only the style tokens still needed in dark mode. Step 4d emits the default's
+ * dark variants after the style's light block, so a token is emitted here when
+ * that dark block changes it, or when the style itself has a dark twin.
+ */
+function darkDiffTokens(
+  defaultTokens: TokenCategories,
+  styleTokens: TokenCategories
+): Partial<TokenCategories> {
+  const diff: Record<string, Record<string, unknown>> = {}
+  for (const [category, categoryTokens] of Object.entries(styleTokens)) {
+    const defaultCategory = asRecord(
+      defaultTokens[category as keyof TokenCategories]
+    )
+    const categoryDiff: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(asRecord(categoryTokens))) {
+      const defaultValue = defaultCategory[key]
+      const defaultDarkChanges =
+        tokenValue(defaultValue, 'dark') !== tokenValue(defaultValue, 'light')
+      const needed = defaultDarkChanges
+        ? tokenValue(value, 'dark') !== tokenValue(defaultValue, 'dark')
+        : tokenValue(value, 'dark') !== tokenValue(value, 'light')
+      if (needed) {
+        categoryDiff[key] = value
+      }
+    }
+    if (Object.keys(categoryDiff).length > 0) {
+      diff[category] = categoryDiff
+    }
+  }
+  return diff as Partial<TokenCategories>
+}
+
+function filterTokens(
+  tokens: Partial<TokenCategories> | TokenCategories,
+  keep: (value: unknown) => boolean
+): Partial<TokenCategories> {
+  const filtered: Record<string, Record<string, unknown>> = {}
+  for (const [category, categoryTokens] of Object.entries(tokens)) {
+    if (!categoryTokens) continue
+    const kept: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(asRecord(categoryTokens))) {
+      if (keep(value)) kept[key] = value
+    }
+    if (Object.keys(kept).length > 0) {
+      filtered[category] = kept
+    }
+  }
+  return filtered as Partial<TokenCategories>
 }
 
 function kebab(str: string): string {

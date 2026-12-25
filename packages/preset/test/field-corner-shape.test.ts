@@ -188,9 +188,13 @@ describe('the md2 corner scale keeps the spec extra-small', () => {
   })
 
   it('carries the same value into md2 dark mode', () => {
-    expect(
+    // The style's light block still applies in dark mode; no separate dark
+    // restatement is required for a token that has no dark twin.
+    const darkValue =
       declaredIn('body.body--dark.quasar-style-md2') ??
-        declaredIn('body.body--dark')
-    ).toBe('4px')
+      declaredIn('body.quasar-style-md2') ??
+      declaredIn('body.body--dark') ??
+      declaredIn('body')
+    expect(darkValue).toBe('4px')
   })
 })

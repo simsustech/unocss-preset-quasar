@@ -32,6 +32,53 @@ describe('createTokenPreflight', () => {
     const css = createTokenPreflight(params).getCSS({} as any)
     expect(css).toMatch(/body\.body--dark\s*\{[^}]*--q-primary/)
   })
+
+  it('does not restate pair-less default tokens on body.body--dark', () => {
+    const css = createTokenPreflight({
+      ...params,
+      defaultStyle: md3Style,
+      styles: [md3Style]
+    }).getCSS({} as any)
+    const darkBlocks = [...css.matchAll(/body\.body--dark\s*\{([^}]*)\}/g)]
+    expect(darkBlocks.length).toBeGreaterThan(0)
+    for (const [, body] of darkBlocks) {
+      expect(body).not.toContain('--q-corner-extra-small')
+    }
+  })
+
+  it('does not repeat a pair-less style token diff in dark mode', async () => {
+    const { builtinStyles } = await import('../src/theme/index.js')
+    const raster = builtinStyles.find((s) => s.name === 'raster')
+    const css = createTokenPreflight({
+      ...params,
+      defaultStyle: builtinStyles[0],
+      styles: [raster]
+    }).getCSS({} as any)
+    expect(css).toContain('--q-control-height: 28px;')
+    const darkRaster = css.matchAll(
+      /body\.body--dark\.quasar-style-raster\s*\{([^}]*)\}/g
+    )
+    for (const [, body] of darkRaster) {
+      expect(body).not.toContain('--q-control-height')
+    }
+  })
+
+  it('keeps a style dark twin in the dark selector', () => {
+    const css = createTokenPreflight({
+      ...params,
+      defaultStyle: md3Style,
+      styles: [md3Style, md2Style]
+    }).getCSS({} as any)
+    expect(css).toContain('--q-toggle-track-bg: rgba(0, 0, 0, 0.32);')
+    const darkMd2 = [
+      ...css.matchAll(/body\.body--dark\.quasar-style-md2\s*\{([^}]*)\}/g)
+    ]
+    expect(
+      darkMd2.some(([, body]) =>
+        body.includes('--q-toggle-track-bg: rgba(255, 255, 255, 0.3);')
+      )
+    ).toBe(true)
+  })
 })
 
 describe('registered custom properties', () => {
