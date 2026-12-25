@@ -1,0 +1,50 @@
+import { describe, it, expect } from 'vitest'
+import { createGenerator } from 'unocss'
+import { QuasarPreset, QuasarStyleEntries } from '../src/index.js'
+
+const md3 = QuasarStyleEntries.find((entry) => entry.name === 'md3')!
+const raster = QuasarStyleEntries.find((entry) => entry.name === 'raster')!
+
+async function sheet(styles = [md3, raster]): Promise<string> {
+  const gen = await createGenerator({
+    presets: [QuasarPreset({ styles, rasterFonts: 'none' })]
+  })
+  return (await gen.generate('q-btn q-field q-chip')).css
+}
+
+describe('Raster touch measure', () => {
+  it('raises controls, rows, fields and chips on a coarse pointer', async () => {
+    expect(await sheet()).toContain(
+      '@media (pointer: coarse){body.quasar-style-raster{--q-control-height:48px;--q-item-min-height:48px;--q-field-control-height:48px;--q-field-control-height-dense:48px;--q-chip-min-height:32px}}'
+    )
+  })
+
+  it('keeps the fine-pointer field and chip tokens unchanged', async () => {
+    const css = await sheet()
+    expect(css).toMatch(
+      /body\.quasar-style-raster\s*\{[^}]*--q-field-control-height:\s*28px/
+    )
+    expect(css).toMatch(
+      /body\.quasar-style-raster\s*\{[^}]*--q-chip-min-height:\s*20px/
+    )
+  })
+
+  it('emits no Raster touch block when the style is not listed', async () => {
+    const css = await sheet([md3])
+    expect(css).not.toContain(
+      'body.quasar-style-raster{--q-control-height:48px'
+    )
+  })
+})
+
+describe('Raster forced colours', () => {
+  it('restates the two contour roles in the system palette', async () => {
+    expect(await sheet()).toContain(
+      '@media (forced-colors: active){body.quasar-style-raster{--q-outline-variant:CanvasText;--q-separator-color:CanvasText}}'
+    )
+  })
+
+  it('emits the block only when Raster is listed', async () => {
+    expect(await sheet([md3])).not.toContain('CanvasText')
+  })
+})

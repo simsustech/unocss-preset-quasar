@@ -1,6 +1,7 @@
 import type { QuasarStyleEntry } from '../index.js'
 import { rasterStyle } from '../../theme/index.js'
 import { rasterNumeralsCss } from './fonts.js'
+import { rasterForcedColorsCss } from './forcedColors.js'
 import { rasterTouchCss } from './touch.js'
 
 /**
@@ -23,6 +24,6 @@ export const Raster: QuasarStyleEntry = {
   // zero. The faces themselves depend on `rasterFonts` (see `index.ts`).
   //
   // The second statement is the touch measure: the same style, at the box a
-  // finger needs (see `touch.ts`).
-  css: [rasterNumeralsCss, rasterTouchCss].join('\n')
+  // finger needs (see `touch.ts`); the third keeps its hairlines in forced colours.
+  css: [rasterNumeralsCss, rasterTouchCss, rasterForcedColorsCss].join('\n')
 }
