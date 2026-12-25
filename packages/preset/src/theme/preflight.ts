@@ -501,18 +501,14 @@ function renderTokenBlock(
 
 function diffTokens(
   defaultTokens: TokenCategories,
-  styleTokens: TokenCategories,
-  mode: 'light' | 'dark' = 'light'
+  styleTokens: TokenCategories
 ): Partial<TokenCategories> {
   const diff: Record<string, Record<string, unknown>> = {}
   for (const [category, categoryTokens] of Object.entries(styleTokens)) {
     const defaultCategory = defaultTokens[category as keyof TokenCategories]
     const categoryDiff: Record<string, unknown> = {}
     for (const [key, value] of Object.entries(asRecord(categoryTokens))) {
-      if (
-        tokenValue(asRecord(defaultCategory)[key], mode) !==
-        tokenValue(value, mode)
-      ) {
+      if (tokenValue(asRecord(defaultCategory)[key]) !== tokenValue(value)) {
         categoryDiff[key] = value
       }
     }
