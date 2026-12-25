@@ -564,16 +564,16 @@ export const dateRules = [
       yield {
         [symbols.selector]: (selector) => `${selector}__header-title-label`,
         'font-size': 'var(--q-headline-small-size)',
-        // quasar: this value is Quasar's own, not a forked token
+        // quasar: Quasar's line-height is kept; tracking reads the token.
         'line-height': '1.2',
-        'letter-spacing': '0.00735em'
+        'letter-spacing': 'var(--q-headline-tracking, 0.00735em)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__header-title-label`,
         'font-size': 'var(--q-headline-small-size)',
-        // quasar: this value is Quasar's own, not a forked token
+        // quasar: Quasar's line-height is kept; tracking reads the token.
         'line-height': '1.2',
-        'letter-spacing': '0.00735em'
+        'letter-spacing': 'var(--q-headline-tracking, 0.00735em)'
       }
       yield {
         [symbols.selector]: (selector) => `${selector}__view`,

@@ -49,7 +49,7 @@ A token states one value per role and has no syntax for a media query, so this o
 
 The ramp is one scale with a single cut: display and headline roles keep a line box only a little taller than the type itself (44px at `1.04`, 26px at `1.1`, 19px at `1.18`), so a large heading reads as a different voice rather than body copy enlarged. Titles and body keep the leading a reader needs at 13–17px (`1.25`–`1.55`).
 
-The label voice is the opposite operation. A 10px mono caption or a 12px column header set at its own default spacing reads cramped, so the label roles carry `labelTracking: '0.035em'`, emitted as `--q-label-tracking` and read by the chip, the table column header and the tab label. It is a token rather than a literal in three rules: a style that wants a different label voice states it once.
+The label voice is the opposite operation. A 10px mono caption or a 12px column header set at its own default spacing reads cramped, so the label roles carry `labelTracking: '0.035em'`, emitted as `--q-label-tracking` and read by the chip, the table column header and the tab label. It is a token rather than a literal in three rules: a style that wants a different label voice states it once. Display and headline tracking are optional `displayTracking`/`headlineTracking` tokens; the date header's headline small reads `--q-headline-tracking` with the reference fallback, so MD2 and MD3 stay unchanged.
 
 State layers are the same story at a smaller scale. A 4 % hover on a light surface lands inside the surface's own noise, so the floor is **6 %**, and focus — which has to outrank hover at a glance — is **10 %**, press 12 %, drag 14 %.
 

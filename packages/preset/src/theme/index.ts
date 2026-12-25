@@ -693,6 +693,9 @@ export const rasterStyle: StyleEntry = {
       // 12–13px both read cramped at their own default spacing, and a font
       // shorthand cannot carry `letter-spacing`.
       labelTracking: '0.035em',
+      // The date header's headline small keeps the reference tracking today,
+      // but through the token so a style can tune it without editing the rule.
+      headlineTracking: '0.00735em',
       bodyMedium: '400 13px/1.5 Geist',
       bodySmall: '400 12px/1.45 Geist',
       labelLarge: '500 13px/1.4 Geist',

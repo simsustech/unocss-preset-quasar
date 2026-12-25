@@ -79,6 +79,13 @@ export interface TypographyTokens {
    * rule was authored with, through the rule's `var()` fallback.
    */
   labelTracking?: string
+  /**
+   * Tracking for display and headline roles; a font shorthand cannot carry
+   * `letter-spacing`. Optional, read through `var()` with the rule's reference
+   * fallback so styles that leave them unset stay declaration-identical.
+   */
+  displayTracking?: string
+  headlineTracking?: string
   bodyMedium: string
   bodySmall: string
   labelLarge: string
