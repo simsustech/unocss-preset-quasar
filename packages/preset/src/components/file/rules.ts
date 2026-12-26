@@ -38,10 +38,13 @@ export const fileRules = [
         visibility: 'hidden'
       }
       // AUD-024 fold: the correct-looking `outline` yield is gone: the reference states the (malformed) `outline-color: color-mix(...)` form, kept below as the HANDOFF §5 parity shim.
+      // The reference minifier folded `outline: 1px dashed currentColor` into `outline-color`, so width and style are restated here as in the uploader — without them `outline-style` defaults to `none` and the drag-over ring never renders.
       yield {
         [symbols.selector]: (selector) => `${selector}__dnd`,
         'outline-color':
           'color-mix(in oklab, 1px dashed currentColor var(--q-outline-opacity), transparent)',
+        'outline-width': '1px',
+        'outline-style': 'dashed',
         'outline-offset': '-4px'
       }
     }
