@@ -43,7 +43,7 @@ Omitted styles emit nothing — no token block, no rules. Listing costs bytes yo
 import { setStyle, getActiveStyle } from 'unocss-preset-quasar/styles'
 
 setStyle('md2') // one body-class swap — no reload, no rebuild
-getActiveStyle() // 'md2' | 'md3' | 'unstyled' | null
+getActiveStyle() // 'md2' | 'md3' | 'raster' | 'unstyled' | null
 ```
 
 Details, dark mode, and edge cases: [Runtime Switching](/styles/scoping).
