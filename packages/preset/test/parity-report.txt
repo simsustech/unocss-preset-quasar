@@ -1,6 +1,6 @@
-=== PARITY: 492/2401 (20%) ===
+=== PARITY: 535/2401 (22%) ===
 (2441 in fixture; 40 env-gated)
-Missing 1909 selectors:
+Missing 1866 selectors:
   ::backdrop
   :root
   :host
@@ -57,7 +57,6 @@ Missing 1909 selectors:
   object
   #q-app
   img.responsive
-  body.quasar-style-unstyled .q-btn
   body.quasar-style-unstyled .q-field
   body.quasar-style-unstyled .q-input
   body.quasar-style-unstyled .q-select
@@ -309,10 +308,6 @@ Missing 1909 selectors:
   .q-field--dense .q-field__bottom
   .q-bar--standard>div
   .q-breadcrumbs__el-icon
-  .q-btn .q-icon
-  .q-btn .q-spinner
-  .q-btn--fab .q-icon
-  .q-btn--fab-mini .q-icon
   .q-field--dense .q-field__marginal .q-avatar
   .q-item__section--side > .q-icon
   .q-uploader__file .q-circular-progress
@@ -404,10 +399,6 @@ Missing 1909 selectors:
   .q-bar--dark
   .q-chip--dark
   .q-btn
-  .q-btn--fab
-  .q-btn--fab-mini
-  .q-btn--flat
-  .q-btn--outline
   .body--dark .q-btn-group > .q-btn-item
   .body--dark .q-date__calendar-item--in .q-btn--flat
   .body--dark .q-date__months-item .q-btn--flat
@@ -641,8 +632,6 @@ Missing 1909 selectors:
   .q-notification__avatar--additional
   .q-notification__spinner--additional
   .q-table--dense .q-table__bottom-item
-  .q-btn--dense .on-left
-  .q-btn--dense .on-right
   .q-btn-group--push > .q-btn--push.q-btn--actionable:active .q-btn__content
   .q-btn-group--push__> .q-btn--push.q-btn--actionable.q-btn--active__.q-btn__cont
   .q-field__messages > div + div
@@ -715,9 +704,6 @@ Missing 1909 selectors:
   .q-timeline--loose .q-timeline__heading-title
   .q-tree__node-header
   .q-banner--dense
-  .q-btn--dense
-  .q-btn--dense.q-btn--round
-  .q-btn--round
   .q-carousel .q-carousel--padding
   .q-tab-panel
   .q-time__container-parent
@@ -978,7 +964,6 @@ Missing 1909 selectors:
   .q-table--vertical-separator td
   .q-table--vertical-separator th
   .q-badge--outline
-  .q-btn--outline:before
   .body--dark .q-table td
   .body--dark .q-table thead
   .body--dark .q-table tr
@@ -1031,8 +1016,6 @@ Missing 1909 selectors:
   .q-uploader--dark
   .q-timeline__dot:before
   .q-uploader__file
-  .q-btn--push.q-btn--actionable:active:before
-  .q-btn--push.q-btn--actionable.q-btn--active:before
   .q-tree__node:after
   .q-tree__node--parent> .q-tree__node-collapsible> .q-tree__node-body:after
   .q-tree__node-header:before
@@ -1044,9 +1027,6 @@ Missing 1909 selectors:
   .q-menu--square
   .q-table--square
   .q-badge--rounded
-  .q-btn--push
-  .q-btn--rounded
-  .q-btn--square
   .q-btn-group--push
   .q-btn-group--rounded
   .q-fab--form-rounded
@@ -1104,15 +1084,10 @@ Missing 1909 selectors:
   .body--dark .q-toggle__inner--truthy .q-toggle__track
   .q-btn-group--glossy > .q-btn-item
   .q-bar
-  .q-btn__progress--dark .q-btn__progress-indicator
-  .q-btn__progress-indicator
-  .q-btn--flat .q-btn__progress-indicator
-  .q-btn--outline .q-btn__progress-indicator
   .body--dark .q-btn-group > .q-btn
   .body--dark .q-btn-group > .q-btn-group:first-child > .q-btn--active
   .q-btn-group > .q-btn
   .q-btn-group > .q-btn-group:first-child > .q-btn--active
-  .body--dark .q-card
   .body--dark .q-drawer
   .q-carousel
   .q-carousel__slide
@@ -1204,8 +1179,6 @@ Missing 1909 selectors:
   .q-virtual-scroll__padding
   .q-virtual-scroll--horizontal .q-virtual-scroll__padding
   .q-badge--transparent
-  .q-btn.disabled
-  .q-btn__content--hidden
   .q-fab__label--external-hidden
   .q-carousel .q-carousel__thumbnail:hover
   .q-chip__icon--remove:focus
@@ -1443,7 +1416,6 @@ Missing 1909 selectors:
   .q-toggle__inner
   .q-tree__node--parent> .q-tree__node-header:before
   .q-video--responsive
-  .q-btn:before
   .q-message-text:last-child .q-message-stamp
   .q-stepper__header--contracted .q-stepper__tab:not(:last-child) .q-stepper__dot:
   .q-option-group--inline > div
@@ -1482,7 +1454,6 @@ Missing 1909 selectors:
   .q-tree--no-connectors .q-tree__node-header:before
   .q-tree--no-connectors .q-tree__node:after
   .q-date__calendar-item--fill
-  .q-btn--actionable
   .q-color-picker__palette-rows--editable .q-color-picker__cube
   .q-file .q-field__input::-webkit-file-upload-button
   .q-rating--editable .q-rating__icon-container
@@ -1544,7 +1515,6 @@ Missing 1909 selectors:
   .q-field__messages > div
   .q-badge--multi-line
   .q-file .q-field__native
-  .q-btn--no-uppercase
   .q-tab--no-caps
   .q-checkbox__indet
   .q-circular-progress--indeterminate .q-circular-progress__svg
@@ -1556,8 +1526,6 @@ Missing 1909 selectors:
   .q-slide-item__right > div
   .q-slide-item__top > div
   .q-spinner-mat
-  .q-btn--push.q-btn--actionable:active
-  .q-btn--push.q-btn--actionable.q-btn--active
   .q-fab__label--external-bottom
   .q-fab__label--external-top
   .q-slider__label--h
@@ -1618,13 +1586,6 @@ Missing 1909 selectors:
   .q-tabs--not-scrollable .q-tabs__content
   .q-avatar img:not(.q-icon):not(.q-img__image)
   .q-badge--floating
-  .q-btn__content
-  .q-btn__progress
-  .q-btn--actionable.q-btn--standard:active:before
-  .q-btn--actionable.q-btn--standard:before
-  .q-btn--actionable.q-btn--standard.q-btn--active:before
-  .q-btn--flat:before
-  .q-btn--unelevated:before
   .q-btn-group > .q-btn-group
   .q-btn-group > .q-btn-item:before
   .q-btn-group--outline
@@ -1632,10 +1593,6 @@ Missing 1909 selectors:
   .q-field__native:invalid
   .q-table--flat
   .q-toggle--dark .q-toggle__thumb:after
-  .q-btn--push:before
-  .q-btn--push.q-btn--actionable
-  .q-btn--push.q-btn--actionable:before
-  .q-btn--standard:before
   .q-btn-group > .q-btn-group:first-child > .q-btn:first-child
   .q-btn-group > .q-btn-group:not(:last-child) > .q-btn:last-child:before
   .q-btn-group--outline > .q-btn-item:not(:last-child):before
@@ -1915,7 +1872,6 @@ Missing 1909 selectors:
   other: 240
   field: 203
   table: 122
-  btn: 90
   date: 90
   slider: 83
   stepper: 74
@@ -1923,6 +1879,7 @@ Missing 1909 selectors:
   timeline: 66
   notification: 57
   tree: 51
+  btn: 48
   color: 44
   drawer: 40
   editor: 35
@@ -1991,5 +1948,4 @@ Missing 1909 selectors:
   focus: 1
   focusable: 1
   manual: 1
-  card: 1
   gutter: 1
