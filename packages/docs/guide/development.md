@@ -19,7 +19,7 @@ packages/preset/
 │   │   └── <module>/{rules.ts, shortcuts.ts, …}
 │   ├── styles/                # the style entries
 │   │   ├── index.ts           # QuasarStyleEntry, setStyle, QuasarStyleEntries
-│   │   ├── md3/  md2/  unstyled/
+│   │   ├── md3/  md2/  raster/  unstyled/
 │   │       └── index.ts       # entry (+ rules for unstyled)
 │   ├── theme/                 # token types, color generation, preflight, public theme
 │   ├── rules/                 # assembly machinery: merge.ts, scope.ts

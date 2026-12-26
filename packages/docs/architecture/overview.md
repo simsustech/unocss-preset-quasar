@@ -19,16 +19,16 @@ Quasar markup ──▶ extractors ──▶ rules (read var(--q-*)) ─┴─�
 
 ## Where the code lives
 
-| Path                             | Owns                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `src/theme/`                     | Token types, color generation, the token preflight, the public theme      |
-| `src/components/`                | One folder per Quasar component: `rules.ts` (+ `shortcuts.ts`)            |
-| `src/core/`                      | Utility modules: spacing, typography, grid, visibility, motion, …         |
-| `src/styles/{md3,md2,unstyled}/` | Each style's entry and its own rules (declarations tokens cannot express) |
-| `src/rules/`                     | Assembly-time machinery: duplicate-rule merge, per-style scoping          |
-| `src/app-extensions/`            | Opt-in CSS for qcalendar, qmarkdown, qmediaplayer                         |
-| `src/generated/`                 | Quasar's class vocabulary, scraped from its source                        |
-| `src/index.ts`                   | The factory: layers, safelist, extractors, preflights                     |
+| Path                                    | Owns                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| `src/theme/`                            | Token types, color generation, the token preflight, the public theme      |
+| `src/components/`                       | One folder per Quasar component: `rules.ts` (+ `shortcuts.ts`)            |
+| `src/core/`                             | Utility modules: spacing, typography, grid, visibility, motion, …         |
+| `src/styles/{md3,md2,raster,unstyled}/` | Each style's entry and its own rules (declarations tokens cannot express) |
+| `src/rules/`                            | Assembly-time machinery: duplicate-rule merge, per-style scoping          |
+| `src/app-extensions/`                   | Opt-in CSS for qcalendar, qmarkdown, qmediaplayer                         |
+| `src/generated/`                        | Quasar's class vocabulary, scraped from its source                        |
+| `src/index.ts`                          | The factory: layers, safelist, extractors, preflights                     |
 
 ## Constraints that shaped it
 

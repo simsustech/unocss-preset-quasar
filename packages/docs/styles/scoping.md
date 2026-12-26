@@ -35,7 +35,7 @@ Both helpers are no-ops on the server (`typeof document === 'undefined'`), so th
 | Requirement                                   | Why                                                                                                                                                                                              |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The entry was in the build-time `styles` list | An unlisted style ships no token block and no rules; `setStyle()` on it adds a class nothing matches — and silently stays on the baseline. A runtime helper cannot see build-time configuration. |
-| You know the `name`                           | The class suffix is the entry's `name` field: `md3`, `md2`, `unstyled`, or your own                                                                                                              |
+| You know the `name`                           | The class suffix is the entry's `name` field: `md3`, `md2`, `raster`, `unstyled`, or your own                                                                                                    |
 | Only one `quasar-style-*` class at a time     | `setStyle()` removes the others; if you manipulate `classList` yourself, keep the invariant                                                                                                      |
 
 Built-in names:
@@ -44,6 +44,7 @@ Built-in names:
 | ----------------- | ----------------------- | --------------------- |
 | `MaterialDesign3` | `quasar-style-md3`      | `'md3'`               |
 | `MaterialDesign2` | `quasar-style-md2`      | `'md2'`               |
+| `Raster`          | `quasar-style-raster`   | `'raster'`            |
 | `Unstyled`        | `quasar-style-unstyled` | `'unstyled'`          |
 
 ## Manual control
