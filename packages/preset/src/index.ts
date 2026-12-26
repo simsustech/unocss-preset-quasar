@@ -551,6 +551,7 @@ export {
   getActiveStyle,
   MaterialDesign3,
   MaterialDesign2,
+  Raster,
   Unstyled,
   QuasarStyleEntries
 } from './styles/index.js'
