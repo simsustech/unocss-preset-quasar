@@ -682,7 +682,17 @@ export const componentClasses: Record<string, string[]> = {
     'q-separator--spaced',
     'q-virtual-scroll__content'
   ],
-  'q-knob': ['body--dark', 'q-knob', 'q-knob--editable'],
+  'q-knob': [
+    'body--dark',
+    'q-circular-progress',
+    'q-circular-progress--indeterminate',
+    'q-circular-progress__circle',
+    'q-circular-progress__svg',
+    'q-circular-progress__text',
+    'q-focusable',
+    'q-knob',
+    'q-knob--editable'
+  ],
   'q-layout': [
     'body--dark',
     'com',

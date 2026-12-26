@@ -288,6 +288,27 @@ for (const entry of fs.readdirSync(componentsDir, { withFileTypes: true })) {
 }
 
 /**
+ * A component whose render root is another Quasar component carries that
+ * component's classes in its DOM, and its geometry comes from that family.
+ * QKnob renders QCircularProgress as its root: the node is
+ * `.q-circular-progress … .q-knob`, and width/height/svg sizing live in the
+ * circular-progress rules. Scraping only QKnob's own directory left the knob
+ * family with no geometry, so an app (or a fresh dev load) mentioning only
+ * `<q-knob>` rendered a 0×0 knob.
+ */
+const COMPOSED_ROOTS = {
+  knob: ['circular-progress']
+}
+for (const [owner, children] of Object.entries(COMPOSED_ROOTS)) {
+  const root = `q-${owner}`
+  const merged = new Set(components[root] ?? [])
+  for (const child of children) {
+    for (const name of components[`q-${child}`] ?? []) merged.add(name)
+  }
+  components[root] = [...merged].sort()
+}
+
+/**
  * App-extension libraries: the third-party Quasar UI packages whose CSS this
  * preset ports. A root here is the tag a consumer writes in markup, and the
  * files are the ones that root's component composes, so mentioning `<q-markdown>`
