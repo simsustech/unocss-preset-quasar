@@ -429,6 +429,21 @@ describe('grid grammar (dist-derived)', () => {
     )
   })
 
+  it('orders breakpoint blocks ascending so a wider breakpoint wins', async () => {
+    // UnoCSS sorts media parents lexicographically by default: `1024px` sorts
+    // before `600px`, so `col-sm-6` emitted after `col-md-4` and won at 1280px.
+    // Preflight's own media blocks sit earlier in the sheet, so compare the
+    // positions of the col rules themselves: a wider class must come later.
+    const css = await sheet('col-xs-12 col-sm-6 col-md-4 col-lg-3')
+    const at = (cls: string) => {
+      const i = css.indexOf(`.${cls}{`)
+      expect(i, `no rule for .${cls}`).toBeGreaterThan(-1)
+      return i
+    }
+    expect(at('col-sm-6')).toBeLessThan(at('col-md-4'))
+    expect(at('col-md-4')).toBeLessThan(at('col-lg-3'))
+  })
+
   it('does not capture names that merely start with a breakpoint', async () => {
     const css = await sheet('col-span-12 q-gutter-sm col-sm')
     const sm = mediaBlockWith(css, '600px', '.col-sm{')

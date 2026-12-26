@@ -27,6 +27,23 @@ export function gridBreakpointVariants(
     (name) => name !== 'xs' && breakpoints[name]
   )
   if (names.length === 0) return []
+  // UnoCSS sorts media parents lexicographically (`1024px` before `600px`), so
+  // `col-sm-6` landed after `col-md-4` and won at 1280px. The parent tuple's
+  // second entry is the parent order within the layer; rank the breakpoints by
+  // numeric min-width so a wider block is emitted after every narrower one.
+  const rank = new Map(
+    names
+      .map((name) => ({
+        name,
+        value: parseFloat(breakpoints[name].match(/^-?[\d.]+/)?.[0] ?? '')
+      }))
+      .map((entry, index) => ({
+        ...entry,
+        value: Number.isFinite(entry.value) ? entry.value : index + 1
+      }))
+      .sort((a, b) => a.value - b.value)
+      .map((entry, index) => [entry.name, index + 1] as const)
+  )
   // `col-sm`, `col-sm-6`, `col-sm-auto` … — anchored so `col-span-12` and any
   // other `col-*` name that merely starts with a breakpoint is left alone.
   const pattern = new RegExp(`^col-(?:${names.join('|')})(?:-|$)`)
@@ -37,7 +54,13 @@ export function gridBreakpointVariants(
       const name = matcher.slice('col-'.length).split('-')[0]
       const min = breakpoints[name]
       if (!min) return undefined
-      return { matcher, parent: `@media (min-width: ${min})` }
+      return {
+        matcher,
+        parent: [`@media (min-width: ${min})`, rank.get(name) ?? 0] as [
+          string,
+          number
+        ]
+      }
     }
   }
   // SAFETY: `Variant` types `match` against its own generic matcher shape; this
