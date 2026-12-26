@@ -93,15 +93,17 @@ export const btnRules = [
         [symbols.selector]: (selector) => `${selector}--outline`,
         'background-color': 'transparent !important',
         color: 'var(--q-btn-outline-color)',
-        'border-radius': 'var(--q-btn-radius)',
-        border: '1px solid var(--q-btn-outline-border)'
+        'border-radius': 'var(--q-btn-radius)'
+        // The ring is drawn on `:before`, as Quasar's own `.q-btn--outline:before` does; a border
+        // here repeated it and, as a second `border` built from a shorthand token, could not apply.
       }
       yield {
         [symbols.selector]: (selector) => `${selector}--outline:before`,
-        // Reference states the ring as longhands.
+        // Reference states the ring as longhands, so width and colour are two tokens: a single
+        // shorthand token read as `border-color` is an invalid value and left the ring `currentColor`.
         'border-style': 'solid',
-        'border-width': '1px',
-        'border-color': 'var(--q-btn-outline-border)',
+        'border-width': 'var(--q-btn-outline-border-width)',
+        'border-color': 'var(--q-btn-outline-border-color)',
         'box-shadow': 'none'
       }
       yield {

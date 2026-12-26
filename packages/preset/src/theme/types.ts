@@ -184,7 +184,8 @@ export interface ComponentTokens {
   btnPressedShadow: string
   btnPressedShadowLg: string
   btnOutlineColor: string
-  btnOutlineBorder: string
+  btnOutlineBorderWidth: string
+  btnOutlineBorderColor: string
   btnFlatColor: string
   btnFlatPaddingX: string
   btnPushRadius: string
