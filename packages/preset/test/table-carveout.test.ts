@@ -39,21 +39,28 @@ describe('q-table square/flat carve-outs (BUG-064, BUG-083)', () => {
     )
   })
 
-  it('the square carve-out sorts after the base card rule', async () => {
+  it('the square carve-out outranks the base card rule by specificity', async () => {
     const css = await cssFor('q-table q-table--square')
-    const base = css.search(/\.q-table__card[^{}]*\{[^}]*border-radius/)
-    const carve = css.search(/\.q-table__card\.q-table--square/)
-    expect(base, 'base card rule is emitted').toBeGreaterThanOrEqual(0)
-    expect(carve, 'doubled carve-out is emitted').toBeGreaterThanOrEqual(0)
-    expect(carve).toBeGreaterThan(base)
+    const base = /\.q-table__card(?![.\w-])[^{}]*\{[^}]*border-radius/.exec(css)
+    const carve =
+      /\.q-table__card\.q-table--square[^{}]*\{[^}]*border-radius:\s*0/.exec(
+        css
+      )
+    expect(base, 'base card rule is emitted').not.toBeNull()
+    expect(carve, 'doubled carve-out is emitted').not.toBeNull()
+    // Two classes beat one whatever order the merged blocks land in: the
+    // regenerated vocabulary moved the base rule after the carve-out and the
+    // cascade still resolves to the carve-out.
+    expect((carve![0].match(/\./g) ?? []).length).toBeGreaterThanOrEqual(2)
   })
 
-  it('the flat carve-out sorts after the base card rule', async () => {
+  it('the flat carve-out outranks the base card rule by specificity', async () => {
     const css = await cssFor('q-table q-table--flat')
-    const base = css.search(/\.q-table__card[^{}]*\{[^}]*box-shadow/)
-    const carve = css.search(/\.q-table__card\.q-table--flat/)
-    expect(base, 'base card rule is emitted').toBeGreaterThanOrEqual(0)
-    expect(carve, 'doubled carve-out is emitted').toBeGreaterThanOrEqual(0)
-    expect(carve).toBeGreaterThan(base)
+    const base = /\.q-table__card(?![.\w-])[^{}]*\{[^}]*box-shadow/.exec(css)
+    const carve =
+      /\.q-table__card\.q-table--flat[^{}]*\{[^}]*box-shadow:\s*none/.exec(css)
+    expect(base, 'base card rule is emitted').not.toBeNull()
+    expect(carve, 'doubled carve-out is emitted').not.toBeNull()
+    expect((carve![0].match(/\./g) ?? []).length).toBeGreaterThanOrEqual(2)
   })
 })

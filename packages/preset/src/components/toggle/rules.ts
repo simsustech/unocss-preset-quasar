@@ -55,10 +55,6 @@ export const toggleRules = [
         transform: 'scale(2)'
       }
       yield {
-        [symbols.selector]: (selector) => `${selector}.disabled`,
-        opacity: '75% !important'
-      }
-      yield {
         [symbols.selector]: (selector: string) =>
           `${selector} .q-toggle__inner--truthy .q-toggle__thumb:before`,
         'background-color': 'var(--q-toggle-state-layer-color-active)'
