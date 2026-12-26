@@ -5,7 +5,7 @@ import {
   presetCssPath,
   QUASAR_CSS
 } from './probes/lib/playwright.mjs'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 
 const PRESET_CSS = presetCssPath()
 
@@ -38,8 +38,10 @@ const MARKUP = `
 const page = (css) =>
   `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${MARKUP}</body></html>`
 
-writeFileSync('/tmp/ref.html', page(readFileSync(QUASAR_CSS, 'utf8')))
-writeFileSync('/tmp/preset.html', page(readFileSync(PRESET_CSS, 'utf8')))
+const HTML = {
+  quasar: page(readFileSync(QUASAR_CSS, 'utf8')),
+  preset: page(readFileSync(PRESET_CSS, 'utf8'))
+}
 
 const PROBE = () => {
   const rect = (sel) => {
@@ -100,12 +102,9 @@ const b = await chromium.launch({
   args: ['--no-zygote', '--in-process-gpu', '--disable-gpu', '--no-sandbox']
 })
 const out = {}
-for (const [name, file] of [
-  ['quasar', '/tmp/ref.html'],
-  ['preset', '/tmp/preset.html']
-]) {
+for (const [name, html] of Object.entries(HTML)) {
   const p = await b.newPage({ viewport: { width: 900, height: 700 } })
-  await p.goto(`file://${file}`, { waitUntil: 'load' })
+  await p.setContent(html, { waitUntil: 'load' })
   out[name] = await p.evaluate(PROBE)
   await p.close()
 }
