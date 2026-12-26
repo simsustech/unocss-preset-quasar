@@ -36,9 +36,20 @@ const quasarRoot = flag(
   'quasar',
   process.env.QUASAR_UI ?? path.join(os.homedir(), 'Projects', 'quasar', 'ui')
 )
+const sourceVersion = (() => {
+  try {
+    return JSON.parse(
+      fs.readFileSync(path.join(quasarRoot, 'package.json'), 'utf8')
+    ).version
+  } catch {
+    return null
+  }
+})()
 const sourceLabel = flag(
   'source-label',
-  path.relative(os.homedir(), quasarRoot)
+  sourceVersion
+    ? `quasar@${sourceVersion}`
+    : path.relative(os.homedir(), quasarRoot)
 )
 const check = argv.includes('--check')
 const OUT = path.join('src', 'generated', 'quasar-classes.ts')

@@ -12,7 +12,7 @@ Quasar's scanner-visible template text is not where most Quasar classes come fro
 
 ### Component extractor
 
-`src/generated/quasar-classes.ts` maps every component root to the classes Quasar composes for it — scraped from Quasar's own source (84 components — 1,687 component classes plus 870 global ones, as the file header records) plus the three app-extension libraries. When the extracted text mentions `q-btn` or `QBtn`, the whole family enters the candidate set:
+`src/generated/quasar-classes.ts` maps every component root to the classes Quasar composes for it — scraped from Quasar's own source (84 components — 1,718 component classes plus 897 global ones, as the file header records) plus the three app-extension libraries. When the extracted text mentions `q-btn` or `QBtn`, the whole family enters the candidate set:
 
 ```html
 <QBtn label="save" />

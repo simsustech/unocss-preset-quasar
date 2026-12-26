@@ -54,14 +54,16 @@ describe('drawer inset on a phone', () => {
   it('overrides the inline inset at one pitch per nesting level', async () => {
     const block = phoneBlocks(await preflights())
 
+    // An expansion item's header is itself a `.q-item` (Quasar has no
+    // `q-expansion-item__header` class), so the `.q-item` selectors cover both.
     expect(block).toContain(
-      '.q-drawer .q-item,.q-drawer .q-expansion-item__header{padding-left:var(--q-drawer-inset-first)!important}'
+      '.q-drawer .q-item{padding-left:var(--q-drawer-inset-first)!important}'
     )
     expect(block).toContain(
-      '.q-drawer .q-expansion-item__content .q-item,.q-drawer .q-expansion-item__content .q-expansion-item__header{padding-left:var(--q-drawer-inset-second)!important}'
+      '.q-drawer .q-expansion-item__content .q-item{padding-left:var(--q-drawer-inset-second)!important}'
     )
     expect(block).toContain(
-      '.q-drawer .q-expansion-item__content .q-expansion-item__content .q-item,.q-drawer .q-expansion-item__content .q-expansion-item__content .q-expansion-item__header{padding-left:var(--q-drawer-inset-third)!important}'
+      '.q-drawer .q-expansion-item__content .q-expansion-item__content .q-item{padding-left:var(--q-drawer-inset-third)!important}'
     )
   })
 

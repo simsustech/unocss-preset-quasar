@@ -295,11 +295,12 @@ export const drawerMediaCss: string =
   // The wrapper carries the same inline inset as the rows it holds, so leaving it alone compounds
   // the indent: level 2 measured 24px plus the wrapper's own 72px. The rows below carry the depth.
   `.q-drawer .q-expansion-item__content{padding-left:0!important}` +
-  `.q-drawer .q-item,.q-drawer .q-expansion-item__header{padding-left:var(--q-drawer-inset-first)!important}` +
-  `.q-drawer .q-expansion-item__content .q-item,` +
-  `.q-drawer .q-expansion-item__content .q-expansion-item__header{padding-left:var(--q-drawer-inset-second)!important}` +
-  `.q-drawer .q-expansion-item__content .q-expansion-item__content .q-item,` +
-  `.q-drawer .q-expansion-item__content .q-expansion-item__content .q-expansion-item__header{padding-left:var(--q-drawer-inset-third)!important}` +
+  // The expansion-item header IS a `.q-item` (QExpansionItem renders a QItem;
+  // there is no `q-expansion-item__header` class in Quasar), so the `.q-item`
+  // selectors cover both rows and headers.
+  `.q-drawer .q-item{padding-left:var(--q-drawer-inset-first)!important}` +
+  `.q-drawer .q-expansion-item__content .q-item{padding-left:var(--q-drawer-inset-second)!important}` +
+  `.q-drawer .q-expansion-item__content .q-expansion-item__content .q-item{padding-left:var(--q-drawer-inset-third)!important}` +
   // The 56px avatar reserve is Quasar's desktop measure; a row without an icon was paying it.
   `.q-drawer .q-item__section--avatar:empty{min-width:0}` +
   '}'
