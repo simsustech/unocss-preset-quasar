@@ -12,7 +12,7 @@ UnoCSS preset for Quasar Framework — utility-first, tree-shakeable component s
 Quasar ships Sass stylesheets that get imported once at build time, growing your bundle by ~200 KB regardless of which components you use. This preset **inverts that model**:
 
 - Every Quasar component (`q-btn`, `q-card`, `q-table`, …) is a **CSS-var-driven UnoCSS rule set** in one shared tree (`src/components/`) — no parallel copies per design system.
-- **Styles are token entries, not shortcut trees.** `md3`, `md2` and `unstyled` differ only in the CSS variables a single preflight emits — plus, each entry owns the literal declarations tokens cannot express.
+- **Styles are token entries, not shortcut trees.** `md3`, `md2`, `raster` and `unstyled` differ only in the CSS variables a single preflight emits — plus, each entry owns the literal declarations tokens cannot express.
 - **Explicit, tree-shaken configuration.** `QuasarPreset()` throws without `styles`/`style`: the first entry is the baseline, every other entry ships as a `body.quasar-style-{name}` switch block, and an unlisted style ships zero bytes.
 - **Switch styles at runtime** by swapping a `quasar-style-{name}` body class — no page reload, no module re-import.
 - **Verified against Quasar's own output.** Vocabulary sweeps, dist-coverage gates and engine-parity tests keep every class and value honest against `quasar/dist/quasar.css` and the MD2/MD3 specs.
