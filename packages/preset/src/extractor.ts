@@ -10,8 +10,8 @@ import { componentClasses } from './generated/quasar-classes.js'
  * gate cannot see this either — it compares the preset's sheet against the
  * reference's, and content-scanned classes are not in the safelist — so a page
  * can render icons with no CSS at all while every check stays green. That is
- * exactly what `PLAYWRIGHT_CLASS_COVERAGE=1 … playwright test class-coverage`
- * reported: sixteen `i-mdi-chevron-down` on one page, unstyled.
+ * exactly what the harness's `tests/missing-css-classes.spec.ts` report showed:
+ * sixteen `i-mdi-chevron-down` on one page, unstyled.
  *
  * Neither name space can be safelisted: icon sets are open-ended and transition
  * names are app-authored. They have to be derived from the values.

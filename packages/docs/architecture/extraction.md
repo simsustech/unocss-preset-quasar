@@ -44,7 +44,7 @@ What neither extractor can reach: classes Quasar applies with no signal in the c
 - **Plugin list** — added per declared plugin. `plugins: ['Notify']` joins `q-notification`; an app that never calls `$q.notify()` never carries it. See [Plugins](/plugins/overview).
 - **Icon set** — `iconSet: mdiSet` walks the set and safelists every `i-*` class it contains, because Quasar's internal components (a table's expand chevron) ask for icons no markup mentions.
 
-Entries are removed from the safelist only when _no_ arbiter knows them — not Quasar's source, not a rendered page, not `quasar/dist/quasar.css`. `scripts/compose-safelist.mjs` re-derives the list; the harness's class-coverage test verifies it end to end.
+Entries are removed from the safelist only when _no_ arbiter knows them — not Quasar's source, not a rendered page, not `quasar/dist/quasar.css`. `scripts/compose-safelist.mjs` re-derives the list; the harness's `tests/missing-css-classes.spec.ts` report verifies it end to end.
 
 ## Why not safelist everything
 

@@ -5,16 +5,17 @@
  * component's whole vocabulary once the markup mentions the component
  * (`<q-btn>`, `QBtn`), and the classes a value names
  * (`icon="chevron-down"` -> `i-mdi-chevron-down`,
- * `transition-show="scale"` -> `q-transition--scale-*`). `globalClasses` —
- * Quasar's runtime-applied body and platform classes — is spread in separately by
- * `src/index.ts`.
+ * `transition-show="scale"` -> `q-transition--scale-*`). The generated file's
+ * `globalClasses` export is a reference vocabulary (palette shades are derived from
+ * prop values by the value extractor, not safelisted wholesale).
  *
  * What remains is below: classes Quasar applies with no signal in the consuming
  * source, classes the preset keys its own base rules on, and the components an app
  * drives through a plugin API, whose name never reaches the extractor. Entries are
  * removed only when no arbiter knows them — not Quasar's source, not a rendered
  * page, not the reference bundle. `scripts/compose-safelist.mjs` re-derives the
- * list, and the harness's `tests/class-coverage.spec.ts` is what verifies it.
+ * list, and the harness's `tests/missing-css-classes.spec.ts` report is what
+ * verifies it.
  */
 import { md3Tokens } from './core/colors/md3-tokens.js'
 

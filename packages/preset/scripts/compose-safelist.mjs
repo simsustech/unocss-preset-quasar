@@ -20,7 +20,7 @@
  *
  * An entry is also dropped when no arbiter knows it. A class exists when Quasar's
  * own source names it (`knownClasses`), a page carries it (the harness's
- * class-coverage JSON), or the reference bundle styles it; Quasar never applies a
+ * missing-css-classes report), or the reference bundle styles it; Quasar never applies a
  * name its source never mentions, so `q-date__header-btn--happy` is not a class,
  * whatever our rules emit for it.
  *
@@ -43,15 +43,15 @@
  *
  *   node scripts/parity-report.mjs
  *     no lost reference selectors (the gate's ratchet)
- *   cd ~/Projects/quasar-testing-harness && pnpm exec playwright test class-coverage
+ *   cd ~/Projects/quasar-testing-harness && pnpm exec playwright test tests/missing-css-classes.spec.ts
  *     every class a page carries still resolves to a rule
  *
  * Prerequisite: `knownClasses` must be complete for the families it decides. It is
- * scraped from Quasar's source, and that scrape still misses classes inside
- * multi-token strings (`class: 'q-date__view q-date__months flex flex-center'`) and
- * Sass `@each` interpolations (`.q-gutter-#{$name}`), so it reads those as "not a
- * class" and drops entries the harness then reports as unstyled
- * (`q-date__calendar`, `q-parallax__content`, `q-stepper__content`).
+ * scraped from Quasar's source, and the scrape still misses Sass `@each`
+ * interpolations (`.q-gutter-#{$name}`), so it reads those as "not a class" and
+ * drops entries the harness then reports as unstyled (`q-date__calendar`,
+ * `q-parallax__content`, `q-stepper__content`). Multi-token class-list strings are
+ * parsed since the 2.28.0 pin.
  *
  * Input is whatever `src/safelist.ts` currently holds, so re-deriving the full list
  * starts from the committed one:
@@ -229,7 +229,8 @@ const header = `/**
  * drives through a plugin API, whose name never reaches the extractor. Entries are
  * removed only when no arbiter knows them \u2014 not Quasar's source, not a rendered
  * page, not the reference bundle. \`scripts/compose-safelist.mjs\` re-derives the
- * list, and the harness's \`tests/class-coverage.spec.ts\` is what verifies it.
+ * list, and the harness's \`tests/missing-css-classes.spec.ts\` report is what
+ * verifies it.
  */
 export const quasarSafelist: string[] = [
 `
@@ -325,6 +326,6 @@ console.log(
     `(${domList.length} DOM classes, ${knownClasses.length} in Quasar's source)`
 )
 console.log(
-  '  verify: node scripts/parity-report.mjs, then the harness class-coverage spec'
+  '  verify: node scripts/parity-report.mjs, then the harness missing-css-classes spec'
 )
 if (argv.includes('--list-dropped')) console.log(dropped.join('\n'))
