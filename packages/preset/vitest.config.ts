@@ -18,6 +18,12 @@ export default defineConfig({
      * removes the dominant stall; this stays as the outer guard for a heavily
      * loaded machine.
      */
-    testTimeout: 30000
+    testTimeout: 30000,
+    /**
+     * Files share no mutable state (each builds its own generator), and the
+     * default one-worker-per-file costs ~5s of spawn + module evaluation on a
+     * 30s suite.
+     */
+    isolate: false
   }
 })
