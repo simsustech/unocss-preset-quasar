@@ -83,7 +83,7 @@ const PHASED = /-(?:enter|leave)-(?:from|active|to)$/
  * day number appeared twice for the length of the slide.
  */
 const withTransitionPhases = (classes: Set<string>): void => {
-  for (const name of [...classes]) {
+  for (const name of Array.from(classes)) {
     if (!name.startsWith('q-transition--')) continue
     const family = name.slice('q-transition--'.length)
     if (family === '' || PHASED.test(name)) continue
