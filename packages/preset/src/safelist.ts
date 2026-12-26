@@ -19,7 +19,7 @@
 import { md3Tokens } from './core/colors/md3-tokens.js'
 
 export const quasarSafelist: string[] = [
-  /** 272 base entries. */
+  /** 277 base entries. */
   'absolute',
   'absolute-bottom',
   'absolute-bottom-left',
@@ -74,6 +74,10 @@ export const quasarSafelist: string[] = [
   'border-radius-inherit',
   'col',
   'col-grow',
+  'col-lg-3',
+  'col-md-4',
+  'col-sm-6',
+  'col-xs-12',
   'column',
   'content-center',
   'cursor-pointer',
@@ -208,6 +212,7 @@ export const quasarSafelist: string[] = [
   'rotate-180',
   'rounded-borders',
   'row',
+  'scroll--mobile',
   'scroll-x',
   'scroll-y',
   'self-center',

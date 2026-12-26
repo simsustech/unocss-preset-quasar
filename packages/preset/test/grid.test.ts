@@ -416,9 +416,14 @@ describe('grid grammar (dist-derived)', () => {
     // the reference does not have.
     expect(mediaBlockWith(css, '600px', '.col-xs{')).toBe('')
     // Ordering is the fix. Measured forward from the base span, because the
-    // preflight blocks with the same prelude sit earlier in the sheet.
-    const base = css.indexOf('.col-12{')
-    expect(base).toBeGreaterThan(-1)
+    // preflight blocks with the same prelude sit earlier in the sheet. The
+    // safelist carries `col-xs-12`, whose body equals `col-12`'s, so UnoCSS
+    // merges the two into one selector list — look the block up by selector.
+    const baseBlock = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
+      m[1].split(',').some((sel) => sel.trim() === '.col-12')
+    )
+    expect(baseBlock, 'no block selects .col-12').toBeDefined()
+    const base = baseBlock!.index!
     expect(css.indexOf('@media (min-width: 600px){', base)).toBeGreaterThan(
       base
     )
