@@ -31,7 +31,7 @@ setStyle('md3') // at runtime
 
 ## Depth is a contour, not a blur
 
-Raster's first two elevation levels resolve to `none`. A card, an item, a button and a field sit on the surface and are separated by a 1px `--q-outline-variant` hairline; only an overlay — a menu, a dialog, a tooltip — lifts, and its shadow is a single soft pass (`0 4px 10px -6px rgba(0,0,0,.22)`), not a stack. No surface inside a list carries a shadow, because nothing inside a list is an overlay. Under `forced-colors: active`, the two contour roles (`--q-outline-variant` and `--q-separator-color`) restate as `CanvasText` so the hairlines survive Windows high-contrast mode.
+Raster's first two elevation levels resolve to `none`. A card, an item and a field sit on the surface and are separated by a 1px `--q-outline-variant` hairline; an outlined button draws its ring in `--q-outline` instead, because that ring is the boundary of a control and needs 3:1 against every surface while the hairline roles do not. Only an overlay — a menu, a dialog, a tooltip — lifts, and its shadow is a single soft pass (`0 4px 10px -6px rgba(0,0,0,.22)`), not a stack. No surface inside a list carries a shadow, because nothing inside a list is an overlay. Under `forced-colors: active`, the two contour roles (`--q-outline-variant` and `--q-separator-color`) restate as `CanvasText` so the hairlines survive Windows high-contrast mode.
 
 ## The measure is the style
 
