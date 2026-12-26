@@ -153,7 +153,7 @@ export const layoutRules = [
   ],
   [
     /^q-page$/,
-    function* (_, { symbols }) {
+    function* () {
       yield { position: 'relative' }
     }
   ],

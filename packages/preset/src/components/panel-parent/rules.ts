@@ -12,7 +12,7 @@ import type { Rule } from '@unocss/core'
 export const panelParentRules = [
   [
     /^q-panel-parent$/,
-    function* (_, { symbols }) {
+    function* () {
       yield { position: 'relative', overflow: 'hidden' }
     }
   ],

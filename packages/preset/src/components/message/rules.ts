@@ -43,7 +43,7 @@ export const messageRules: Rule[] = [
   ],
   [
     /^q-message-label$/,
-    function* (_, { symbols }) {
+    function* () {
       yield {
         color: 'var(--q-on-surface-variant)',
         'font-size': 'var(--q-body-small-size)',
@@ -55,7 +55,7 @@ export const messageRules: Rule[] = [
   ],
   [
     /^q-message-stamp$/,
-    function* (_, { symbols }) {
+    function* () {
       yield {
         color: 'inherit',
         'font-size': 'var(--q-label-small-size)',

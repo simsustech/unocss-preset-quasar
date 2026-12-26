@@ -3,7 +3,7 @@ import type { Rule } from '@unocss/core'
 export const iconRules = [
   [
     /^material-icons$/,
-    function* (_, { symbols }) {
+    function* () {
       // .material-icons
       yield {
         'user-select': 'none',
@@ -19,7 +19,7 @@ export const iconRules = [
   ],
   [
     /^material-icons-outlined$/,
-    function* (_, { symbols }) {
+    function* () {
       // .material-icons-outlined
       yield {
         'user-select': 'none',
@@ -35,7 +35,7 @@ export const iconRules = [
   ],
   [
     /^material-icons-round$/,
-    function* (_, { symbols }) {
+    function* () {
       // .material-icons-round
       yield {
         'user-select': 'none',
@@ -51,7 +51,7 @@ export const iconRules = [
   ],
   [
     /^material-icons-sharp$/,
-    function* (_, { symbols }) {
+    function* () {
       // .material-icons-sharp
       yield {
         'user-select': 'none',
@@ -67,7 +67,7 @@ export const iconRules = [
   ],
   [
     /^material-symbols-outlined$/,
-    function* (_, { symbols }) {
+    function* () {
       // .material-symbols-outlined
       yield {
         'user-select': 'none',
@@ -83,7 +83,7 @@ export const iconRules = [
   ],
   [
     /^material-symbols-rounded$/,
-    function* (_, { symbols }) {
+    function* () {
       // .material-symbols-rounded
       yield {
         'user-select': 'none',
@@ -99,7 +99,7 @@ export const iconRules = [
   ],
   [
     /^material-symbols-sharp$/,
-    function* (_, { symbols }) {
+    function* () {
       // .material-symbols-sharp
       yield {
         'user-select': 'none',
