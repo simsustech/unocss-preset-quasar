@@ -54,6 +54,17 @@ describe('Raster ships its own typeface', () => {
     expect(css).not.toContain('tabular-nums')
   })
 
+  it('sets tabular figures on body when Raster is the single baseline style', async () => {
+    const gen = await createGenerator({
+      presets: [QuasarPreset({ style: raster, rasterFonts: 'none' })]
+    })
+    const css = (await gen.generate('q-btn')).css
+    expect(css).toContain('body{font-variant-numeric:tabular-nums}')
+    expect(css).not.toContain(
+      'body.quasar-style-raster{font-variant-numeric:tabular-nums}'
+    )
+  })
+
   it('sets tabular figures inside the Raster scope, and claims nothing more', async () => {
     const css = await cssFor({})
     expect(css).toContain(

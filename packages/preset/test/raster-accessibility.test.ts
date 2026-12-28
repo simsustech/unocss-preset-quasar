@@ -12,6 +12,13 @@ async function sheet(styles = [md3, raster]): Promise<string> {
   return (await gen.generate('q-btn q-field q-chip')).css
 }
 
+async function baselineSheet(): Promise<string> {
+  const gen = await createGenerator({
+    presets: [QuasarPreset({ style: raster, rasterFonts: 'none' })]
+  })
+  return (await gen.generate('q-btn q-field q-chip')).css
+}
+
 describe('Raster touch measure', () => {
   it('raises controls, rows, fields and chips on a coarse pointer', async () => {
     expect(await sheet()).toContain(
@@ -29,6 +36,14 @@ describe('Raster touch measure', () => {
     )
   })
 
+  it('applies the touch measure when Raster is the single baseline style', async () => {
+    const css = await baselineSheet()
+    expect(css).toContain(
+      '@media (pointer: coarse){body{--q-control-height:48px;--q-item-min-height:48px;--q-field-control-height:48px;--q-field-control-height-dense:48px;--q-chip-min-height:32px}}'
+    )
+    expect(css).not.toContain('body.quasar-style-raster{--q-control-height')
+  })
+
   it('emits no Raster touch block when the style is not listed', async () => {
     const css = await sheet([md3])
     expect(css).not.toContain(
@@ -41,6 +56,12 @@ describe('Raster forced colours', () => {
   it('restates the two contour roles in the system palette', async () => {
     expect(await sheet()).toContain(
       '@media (forced-colors: active){body.quasar-style-raster{--q-outline-variant:CanvasText;--q-separator-color:CanvasText}}'
+    )
+  })
+
+  it('restates the contours when Raster is the single baseline style', async () => {
+    expect(await baselineSheet()).toContain(
+      '@media (forced-colors: active){body{--q-outline-variant:CanvasText;--q-separator-color:CanvasText}}'
     )
   })
 

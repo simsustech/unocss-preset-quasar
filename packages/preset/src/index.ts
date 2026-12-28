@@ -393,9 +393,25 @@ const quasarPreset = definePreset<QuasarPresetOptions>((options) => {
       // A style's own at-rules: Raster ships its figures rule and, by default,
       // a url() @font-face for the faces in `fonts/`. Emitted only for a listed
       // entry, so an app without Raster carries none of it.
-      ...entries
-        .filter((entry) => entry.css)
-        .map((entry) => ({ getCSS: () => entry.css as string })),
+      // The baseline entry is unscoped (no `quasar-style-{name}` class on body), so its raw
+      // CSS is authored against that class for the switchable case and rewritten to `body`
+      // when it is the baseline — otherwise a `style: Raster` app loses its touch measure,
+      // forced-colours contours and tabular figures.
+      ...entries.flatMap((entry, index) =>
+        entry.css
+          ? [
+              {
+                getCSS: () =>
+                  index === 0
+                    ? (entry.css as string).replaceAll(
+                        `body.quasar-style-${entry.name}`,
+                        'body'
+                      )
+                    : (entry.css as string)
+              }
+            ]
+          : []
+      ),
       ...(rasterFontCss ? [{ getCSS: () => rasterFontCss }] : []),
       // Themes, recipes and part overrides. Emitted after the token blocks so a theme's roles are
       // the values a part's `var()` reads, and with `body <selector>` specificity so a part wins
