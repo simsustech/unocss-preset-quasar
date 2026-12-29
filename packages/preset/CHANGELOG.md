@@ -1,5 +1,71 @@
 # unocss-preset-quasar
 
+## 0.10.0
+
+### Minor Changes
+
+- bc3d90c: Add `coarse:`, `reduced-motion:`, `contrast-more:` and `forced-colors:` media variants, wrapping a
+  utility in its media query without a stylesheet.
+- e4c3634: Raster: sharper type optics, visible state layers, and a measure for coarse pointers.
+
+  Three changes to the Raster style, none of them a restyle:
+
+  - **Type optics.** The display and headline roles keep a line box only a little taller
+    than the type itself (`44px/1.04`, `26px/1.1`, `19px/1.18`), so large type reads as a
+    second voice instead of body copy enlarged; titles and body keep their measured
+    leading. The label voice opens where it used to sit at default spacing: the new
+    optional `labelTracking` token (`0.035em` in Raster) is emitted as
+    `--q-label-tracking` and read by the chip label, the table column header and the tab
+    label, through a `var()` fallback that leaves MD2, MD3 and `unstyled` unchanged.
+  - **State layers.** Raster's hover/focus/press/drag tints move from 4/8/10/12 % to
+    6/10/12/14 %: at 4 % a hover on a light surface lands inside the surface's own noise,
+    and focus has to outrank hover at a glance.
+  - **Coarse pointers.** Under `@media (pointer: coarse)` the box grows — a 48px control
+    and a 48px one-line row — while type, padding and alignment stay put, so a finger gets
+    the shared 48dp target without the desktop measure being rendered at 130 %.
+
+  `--q-control-height` and `--q-item-min-height` remain the declared tokens; the media
+  override is emitted after the token block, at the same specificity, so every component
+  that composes the token follows the pointer.
+
+  Existing styles and the public API are unchanged: `labelTracking` is optional, and
+  nothing else was removed or renamed.
+
+- 8dc43dd: The package root now re-exports `Raster` alongside `MaterialDesign3`, `MaterialDesign2` and `Unstyled`, so a consumer importing style entries from the root can pick the same four styles as one importing from `unocss-preset-quasar/styles`.
+
+### Patch Changes
+
+- 921626e: A Raster baseline (`style: Raster`) now gets its touch measure, forced-colours contour roles and tabular figures. The style's own raw CSS was authored against `body.quasar-style-raster`, which only exists when Raster is a switchable entry, so the coarse-pointer 48px tokens and the system-palette override never matched in the single-style configuration.
+- 7a68bc6: The file drop area (`.q-file__dnd`) draws its dashed drag-over ring again. The minifier had folded `outline: 1px dashed currentColor` into a malformed `outline-color` longhand without restating width and style, so `outline-style` stayed `none` and the ring never rendered; width (`1px`) and style (`dashed`) are now declared alongside it, as the uploader's drop area already did.
+- 86b2adc: Responsive `col-<breakpoint>-*` classes now cascade in breakpoint order. UnoCSS sorted their media parents lexicographically, so `@media (min-width: 1024px)` came before `@media (min-width: 600px)` and `col-sm-6` won at 1280px — a QTable in grid mode rendered every item at half width instead of a third. Each breakpoint variant now carries a `parentOrder` ranked by numeric min-width, so wider breakpoints emit later and win.
+- d5e0299: A `<q-knob>` sheet now carries the QCircularProgress family it renders. QKnob's root element is a `.q-circular-progress`, and its width, height and svg sizing live in that family's rules; scraping only QKnob's own files left the knob 0×0 on a fresh dev load or in an app that mentions no circular-progress class (`knob-family.test.ts`).
+- b4b8233: Wire the field float/border transitions and the button content fade to
+  `var(--q-duration-medium)` so Raster's 120 ms motion token governs them instead of the reference
+  literals (0.36 s / 0.3 s). The parity gate now compares `0.3s` and `300ms` as the same duration.
+- 893b6a1: Outlined buttons draw their ring from the `--q-btn-outline-border` tokens again. The ring rule read that border shorthand as a `border-color`, an invalid value that left every style with `currentColor` (the label colour); it is now two tokens, `--q-btn-outline-border-width` and `--q-btn-outline-border-color`. Raster's ring reads `--q-outline` instead of `--q-outline-variant`, clearing the 3:1 non-text contrast on every surface.
+- 9846218: Raster: cover fields and chips with the coarse-pointer measure, and restate its contour roles under
+  `forced-colors: active`.
+- aa1dff1: Raster now draws a 2 px `--q-primary` focus ring (2 px offset) on `:focus-visible` for focusable
+  controls and focused field boxes. The ring reads optional `focusRingWidth`, `focusRingColor` and
+  `focusRingOffset` component tokens; styles that leave them unset keep the existing 0 px outline
+  reset.
+- c7e7b6f: Safelist the classes Quasar applies at runtime with no source mention: QTable's grid mode stamps `col-xs-12 col-sm-6 col-md-4 col-lg-3` on every item, and QTabs puts `scroll--mobile` on its strip. Without an entry UnoCSS emitted no rule, so a `grid` table stacked every item full width and the tabs lost their mobile horizontal scroll.
+- 153ce9c: Keep pair-less token declarations out of `body.body--dark` and out of each style's dark selector, and
+  emit the shared dark colour blocks once with `body.body--dark` plus every style selector in one
+  selector list instead of repeating them per style. The base and descendant (`*`) selectors share one
+  declaration list too, so the shared dark blocks are emitted once rather than twice. The md3+raster
+  sheet drops below 90.4 kB.
+- 032fb07: Add optional `displayTracking` and `headlineTracking` typography tokens. The date header's
+  headline small reads `var(--q-headline-tracking, 0.00735em)`, so a style can tune it without
+  editing the rule while MD2, MD3 and unstyled stay declaration-identical. Raster declares the
+  reference value today.
+- 61c7480: Responsive visibility (`lt-*`, `gt-*`, breakpoint classes) and orientation classes now emit as
+  rules carrying `symbols.parent` media wrappers instead of pooled CSS text. Classes whose prefix is
+  also an engine variant prefix (`sm-hide`, `md-hide`, `lg-hide`, `xl-hide`, `print-only`,
+  `print-hide`) remain in the small preflight tail because variant matching strips those names before
+  a rule matcher sees them.
+- 73c08dc: Re-pin the generated Quasar class vocabulary to the `quasar@2.36.0` source the package's `^2.34.0` peer range names, and teach the scraper the two shapes it could not read: multi-token class-list strings (`'q-footer q-layout__section--marginal '`, template prefixes like `` `q-page${…}` ``) and BEM member bases (`q-field--dense` implies `q-field`). Families now also carry the base class of the sibling Quasar components they import. Before this, a page mentioning only `<q-select>` (or `<q-footer>`, `<q-input>`, `<q-knob>`) emitted no `.q-field`/`.q-footer` rule in a fresh scan — every component page in the harness looked fine because other pages supplied the same rules, while a fresh dev load rendered a 39×24 select. Also drop the dead `.q-expansion-item__header` selectors (Quasar's header is a `.q-item`), so `audit-vocabulary` reports 0 unknown tokens, and drop a duplicate `.q-toggle.disabled` yield.
+
 ## 0.9.3
 
 ### Patch Changes
