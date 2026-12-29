@@ -200,13 +200,11 @@ function flatten(nodes, media, out) {
  * a bare `_inner` element selector — so the gate could never go green.
  */
 function normalizeSelector(sel) {
-  return (
-    sel
-      // `\_` is just an escaped underscore: same selector once unescaped.
-      .replace(/\\_/g, '_')
-      // Re-join a descendant `_part` onto the preceding class as BEM `__part`.
-      .replace(/(\.[-\w]+) _(?=[-\w])/g, '$1__')
-  )
+  return sel
+    // `\_` is just an escaped underscore: same selector once unescaped.
+    .replace(/\\_/g, '_')
+    // Re-join a descendant `_part` onto the preceding class as BEM `__part`.
+    .replace(/(\.[-\w]+) _(?=[-\w])/g, '$1__')
 }
 
 function dedupe(rules) {
